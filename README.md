@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Parfum IDF - Luxury Rose Gold Perfume E-Commerce Platform
 
 Sistem E-Commerce Wewangian Mewah (**Parfum IDF**) dibangun menggunakan **Laravel 11 / 13**, **Laravel Breeze (Blade)**, **Tailwind CSS**, **Alpine.js**, dan **MySQL**. Aplikasi ini mengusung estetika **Pink Gold & Rose Luxury** yang elegan dan siap didedikasikan dari tahap pengembangan hingga siap deploy.
@@ -88,3 +89,6 @@ php artisan test --filter ParfumIdfFlowTest
    ```
 4. **Webserver Config**: Arahkan Document Root Nginx / Apache ke folder `/public`.
 # Parfum-IDF
+=======
+# IDF-FRAGRANCE
+>>>>>>> 3c3c5bae9aff9de819ac8afcdab6cd88340f9665
