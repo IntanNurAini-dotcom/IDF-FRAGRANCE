@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Category extends Model
@@ -42,8 +43,19 @@ class Category extends Model
         }
 
         // 2. If path in storage exists (e.g. storage/app/public/categories/...)
-        if (!empty($this->image) && file_exists(storage_path('app/public/' . $this->image))) {
-            return asset('storage/' . $this->image);
+        if (!empty($this->image)) {
+            if (Storage::disk('public')->exists($this->image)) {
+                return asset('storage/' . $this->image);
+            }
+            if (file_exists(storage_path('app/public/' . $this->image))) {
+                return asset('storage/' . $this->image);
+            }
+            if (file_exists(public_path($this->image))) {
+                return asset($this->image);
+            }
+            if (str_starts_with($this->image, 'categories/')) {
+                return asset('storage/' . $this->image);
+            }
         }
 
         // 3. Direct public path check (e.g. public/categories/{slug}.jpg)

@@ -27,18 +27,18 @@
             },
             get strengthColor() {
                 let s = this.strengthScore;
-                if (s < 40) return 'bg-rose-500';
-                if (s < 75) return 'bg-amber-500';
-                return 'bg-emerald-500';
+                if (s < 40) return 'bg-rose-600';
+                if (s < 75) return 'bg-amber-600';
+                return 'bg-emerald-600';
             }
         }" class="space-y-5">
         
         <!-- Header Title -->
         <div class="text-center space-y-1">
-            <h2 class="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#3B2A2E]">
+            <h2 class="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#2B1224]">
                 Bergabung dengan Parfum IDF
             </h2>
-            <p class="text-xs sm:text-sm text-[#3B2A2E]/70 font-medium">
+            <p class="text-xs sm:text-sm text-[#5A3A47] font-medium">
                 Daftar dan nikmati koleksi aroma eksklusif.
             </p>
         </div>
@@ -48,11 +48,11 @@
 
             <!-- Name Field -->
             <div class="space-y-1">
-                <label for="name" class="block text-xs font-bold text-[#3B2A2E] uppercase tracking-wider">
+                <label for="name" class="block text-xs font-bold text-[#2B1224] uppercase tracking-wider">
                     Nama Lengkap
                 </label>
                 <div class="relative rounded-2xl shadow-xs">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#B76E79]">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#B0455F]">
                         <i class="fa-solid fa-user text-sm"></i>
                     </div>
                     <input id="name" 
@@ -62,10 +62,10 @@
                            required 
                            autofocus 
                            placeholder="Nama Anda"
-                           class="w-full pl-11 pr-4 py-2.5 rounded-2xl text-xs sm:text-sm text-[#3B2A2E] placeholder-[#3B2A2E]/40 input-luxury">
+                           class="w-full pl-11 pr-4 py-2.5 rounded-2xl text-xs sm:text-sm text-[#2B1224] placeholder-[#5A3A47]/40 input-luxury">
                 </div>
                 @error('name')
-                    <p class="text-xs text-rose-600 font-medium flex items-center gap-1 mt-1">
+                    <p class="text-xs text-rose-700 font-medium flex items-center gap-1 mt-1">
                         <i class="fa-solid fa-circle-exclamation text-xs"></i>
                         <span>{{ $message }}</span>
                     </p>
@@ -74,11 +74,11 @@
 
             <!-- Email Field -->
             <div class="space-y-1">
-                <label for="email" class="block text-xs font-bold text-[#3B2A2E] uppercase tracking-wider">
+                <label for="email" class="block text-xs font-bold text-[#2B1224] uppercase tracking-wider">
                     Alamat Email
                 </label>
                 <div class="relative rounded-2xl shadow-xs">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#B76E79]">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#B0455F]">
                         <i class="fa-solid fa-envelope text-sm"></i>
                     </div>
                     <input id="email" 
@@ -87,10 +87,10 @@
                            x-model="email"
                            required 
                            placeholder="nama@email.com"
-                           class="w-full pl-11 pr-4 py-2.5 rounded-2xl text-xs sm:text-sm text-[#3B2A2E] placeholder-[#3B2A2E]/40 input-luxury">
+                           class="w-full pl-11 pr-4 py-2.5 rounded-2xl text-xs sm:text-sm text-[#2B1224] placeholder-[#5A3A47]/40 input-luxury">
                 </div>
                 @error('email')
-                    <p class="text-xs text-rose-600 font-medium flex items-center gap-1 mt-1">
+                    <p class="text-xs text-rose-700 font-medium flex items-center gap-1 mt-1">
                         <i class="fa-solid fa-circle-exclamation text-xs"></i>
                         <span>{{ $message }}</span>
                     </p>
@@ -99,11 +99,11 @@
 
             <!-- Phone Field -->
             <div class="space-y-1">
-                <label for="phone" class="block text-xs font-bold text-[#3B2A2E] uppercase tracking-wider">
+                <label for="phone" class="block text-xs font-bold text-[#2B1224] uppercase tracking-wider">
                     Nomor Telepon / WhatsApp
                 </label>
                 <div class="relative rounded-2xl shadow-xs">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#B76E79]">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#B0455F]">
                         <i class="fa-solid fa-phone text-sm"></i>
                     </div>
                     <input id="phone" 
@@ -111,10 +111,10 @@
                            name="phone" 
                            x-model="phone"
                            placeholder="08123456789"
-                           class="w-full pl-11 pr-4 py-2.5 rounded-2xl text-xs sm:text-sm text-[#3B2A2E] placeholder-[#3B2A2E]/40 input-luxury">
+                           class="w-full pl-11 pr-4 py-2.5 rounded-2xl text-xs sm:text-sm text-[#2B1224] placeholder-[#5A3A47]/40 input-luxury">
                 </div>
                 @error('phone')
-                    <p class="text-xs text-rose-600 font-medium flex items-center gap-1 mt-1">
+                    <p class="text-xs text-rose-700 font-medium flex items-center gap-1 mt-1">
                         <i class="fa-solid fa-circle-exclamation text-xs"></i>
                         <span>{{ $message }}</span>
                     </p>
@@ -123,11 +123,11 @@
 
             <!-- Password Field -->
             <div class="space-y-1">
-                <label for="password" class="block text-xs font-bold text-[#3B2A2E] uppercase tracking-wider">
+                <label for="password" class="block text-xs font-bold text-[#2B1224] uppercase tracking-wider">
                     Kata Sandi
                 </label>
                 <div class="relative rounded-2xl shadow-xs">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#B76E79]">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#B0455F]">
                         <i class="fa-solid fa-lock text-sm"></i>
                     </div>
                     <input :type="showPassword ? 'text' : 'password'" 
@@ -136,27 +136,27 @@
                            x-model="password"
                            required 
                            placeholder="Minimal 8 karakter"
-                           class="w-full pl-11 pr-11 py-2.5 rounded-2xl text-xs sm:text-sm text-[#3B2A2E] placeholder-[#3B2A2E]/40 input-luxury">
+                           class="w-full pl-11 pr-11 py-2.5 rounded-2xl text-xs sm:text-sm text-[#2B1224] placeholder-[#5A3A47]/40 input-luxury">
                     <button type="button" 
                             @click="showPassword = !showPassword" 
-                            class="absolute inset-y-0 right-0 h-full pr-4 flex items-center text-[#3B2A2E]/50 hover:text-[#B76E79] transition-colors focus:outline-none">
+                            class="absolute inset-y-0 right-0 h-full pr-4 flex items-center text-[#5A3A47] hover:text-[#B0455F] transition-colors focus:outline-none">
                         <i class="fa-solid" :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
                     </button>
                 </div>
                 
                 <!-- Password Strength Bar (Live Alpine) -->
                 <div x-show="password.length > 0" x-transition class="pt-1 space-y-1">
-                    <div class="flex items-center justify-between text-[10px] font-semibold text-[#3B2A2E]/70">
+                    <div class="flex items-center justify-between text-[10px] font-semibold text-[#5A3A47]">
                         <span>Kekuatan kata sandi:</span>
-                        <span x-text="strengthLabel" :class="strengthScore >= 75 ? 'text-emerald-700' : (strengthScore >= 40 ? 'text-amber-700' : 'text-rose-700')"></span>
+                        <span x-text="strengthLabel" :class="strengthScore >= 75 ? 'text-emerald-800 font-bold' : (strengthScore >= 40 ? 'text-[#8A6200] font-bold' : 'text-rose-800 font-bold')"></span>
                     </div>
-                    <div class="w-full bg-gray-200/80 rounded-full h-1.5 overflow-hidden">
+                    <div class="w-full bg-[#F0CFD9] rounded-full h-1.5 overflow-hidden">
                         <div class="h-full transition-all duration-300 rounded-full" :class="strengthColor" :style="'width: ' + strengthScore + '%'"></div>
                     </div>
                 </div>
 
                 @error('password')
-                    <p class="text-xs text-rose-600 font-medium flex items-center gap-1 mt-1">
+                    <p class="text-xs text-rose-700 font-medium flex items-center gap-1 mt-1">
                         <i class="fa-solid fa-circle-exclamation text-xs"></i>
                         <span>{{ $message }}</span>
                     </p>
@@ -165,11 +165,11 @@
 
             <!-- Password Confirmation Field -->
             <div class="space-y-1">
-                <label for="password_confirmation" class="block text-xs font-bold text-[#3B2A2E] uppercase tracking-wider">
+                <label for="password_confirmation" class="block text-xs font-bold text-[#2B1224] uppercase tracking-wider">
                     Konfirmasi Kata Sandi
                 </label>
                 <div class="relative rounded-2xl shadow-xs">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#B76E79]">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#B0455F]">
                         <i class="fa-solid fa-shield-halved text-sm"></i>
                     </div>
                     <input :type="showPasswordConfirm ? 'text' : 'password'" 
@@ -178,10 +178,10 @@
                            x-model="password_confirmation"
                            required 
                            placeholder="Ulangi kata sandi"
-                           class="w-full pl-11 pr-11 py-2.5 rounded-2xl text-xs sm:text-sm text-[#3B2A2E] placeholder-[#3B2A2E]/40 input-luxury">
+                           class="w-full pl-11 pr-11 py-2.5 rounded-2xl text-xs sm:text-sm text-[#2B1224] placeholder-[#5A3A47]/40 input-luxury">
                     <button type="button" 
                             @click="showPasswordConfirm = !showPasswordConfirm" 
-                            class="absolute inset-y-0 right-0 h-full pr-4 flex items-center text-[#3B2A2E]/50 hover:text-[#B76E79] transition-colors focus:outline-none">
+                            class="absolute inset-y-0 right-0 h-full pr-4 flex items-center text-[#5A3A47] hover:text-[#B0455F] transition-colors focus:outline-none">
                         <i class="fa-solid" :class="showPasswordConfirm ? 'fa-eye-slash' : 'fa-eye'"></i>
                     </button>
                 </div>
@@ -189,13 +189,13 @@
                 <!-- Live Password Match Indicator -->
                 <div x-show="password_confirmation.length > 0" x-transition class="pt-0.5">
                     <template x-if="password === password_confirmation && password.length >= 8">
-                        <p class="text-[11px] text-emerald-600 font-medium flex items-center gap-1">
+                        <p class="text-[11px] text-emerald-800 font-bold flex items-center gap-1">
                             <i class="fa-solid fa-circle-check text-xs"></i>
                             <span>Kata sandi cocok!</span>
                         </p>
                     </template>
                     <template x-if="password !== password_confirmation">
-                        <p class="text-[11px] text-rose-600 font-medium flex items-center gap-1">
+                        <p class="text-[11px] text-rose-800 font-bold flex items-center gap-1">
                             <i class="fa-solid fa-circle-xmark text-xs"></i>
                             <span>Kata sandi belum sama.</span>
                         </p>
@@ -203,7 +203,7 @@
                 </div>
 
                 @error('password_confirmation')
-                    <p class="text-xs text-rose-600 font-medium flex items-center gap-1 mt-1">
+                    <p class="text-xs text-rose-700 font-medium flex items-center gap-1 mt-1">
                         <i class="fa-solid fa-circle-exclamation text-xs"></i>
                         <span>{{ $message }}</span>
                     </p>
@@ -228,10 +228,10 @@
         </form>
 
         <!-- Footer Call to Action -->
-        <div class="text-center pt-3 border-t border-[#B76E79]/15">
-            <p class="text-xs text-[#3B2A2E]/70 font-medium">
+        <div class="text-center pt-3 border-t border-[#F0CFD9]">
+            <p class="text-xs text-[#5A3A47] font-medium">
                 Sudah punya akun? 
-                <a href="{{ route('login') }}" class="font-bold text-[#B76E79] hover:text-[#C9A24D] transition-colors underline">
+                <a href="{{ route('login') }}" class="font-bold text-[#B0455F] hover:text-[#8E2457] transition-colors underline">
                     Masuk di sini
                 </a>
             </p>

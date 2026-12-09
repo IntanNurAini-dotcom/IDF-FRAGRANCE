@@ -10,32 +10,60 @@ use Illuminate\Support\Facades\Log;
 
 class MidtransService
 {
+    public const ALLOWED_METHODS = [
+        'qris',
+        'gopay',
+        'shopeepay',
+        'bca',
+        'bni',
+        'bri',
+        'mandiri',
+        'permata',
+        'alfamart',
+        'indomaret',
+    ];
+
     protected string $serverKey;
     protected string $clientKey;
     protected bool $isProduction;
-    protected string $snapBaseUrl;
     protected string $apiBaseUrl;
+    protected string $chargeUrl;
 
     public function __construct()
     {
-        $this->serverKey = config('services.midtrans.server_key', env('MIDTRANS_SERVER_KEY', ''));
-        $this->clientKey = config('services.midtrans.client_key', env('MIDTRANS_CLIENT_KEY', ''));
-        $this->isProduction = config('services.midtrans.is_production', env('MIDTRANS_IS_PRODUCTION', false));
-
-        $this->snapBaseUrl = $this->isProduction
-            ? 'https://app.midtrans.com/snap/v1/transactions'
-            : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
+        $this->serverKey = (string) (config('services.midtrans.server_key') ?: env('MIDTRANS_SERVER_KEY', ''));
+        $this->clientKey = (string) (config('services.midtrans.client_key') ?: env('MIDTRANS_CLIENT_KEY', ''));
+        $this->isProduction = filter_var(
+            config('services.midtrans.is_production', env('MIDTRANS_IS_PRODUCTION', false)),
+            FILTER_VALIDATE_BOOLEAN
+        );
 
         $this->apiBaseUrl = $this->isProduction
             ? 'https://api.midtrans.com/v2'
             : 'https://api.sandbox.midtrans.com/v2';
+
+        $this->chargeUrl = $this->apiBaseUrl . '/charge';
     }
 
     /**
-     * Generate Midtrans Snap Token for an Order.
+     * Charge an Order directly via Midtrans Core API v2 (/v2/charge).
+     *
+     * @throws \InvalidArgumentException|\RuntimeException
      */
-    public function createSnapToken(Order $order): string
+    public function charge(Order $order, string $method): array
     {
+        if (!in_array($method, self::ALLOWED_METHODS, true)) {
+            throw new \InvalidArgumentException('Metode pembayaran yang dipilih tidak valid.');
+        }
+
+        if ($this->serverKey === '') {
+            throw new \RuntimeException(
+                'Kunci Midtrans belum diatur. Isi MIDTRANS_SERVER_KEY di file .env, lalu jalankan php artisan config:clear.'
+            );
+        }
+
+        $order->loadMissing(['items.product', 'user']);
+
         // 1. Build Item Details
         $items = [];
         foreach ($order->items as $item) {
@@ -43,11 +71,10 @@ class MidtransService
                 'id' => 'PROD-' . $item->product_id,
                 'price' => (int) $item->price,
                 'quantity' => (int) $item->quantity,
-                'name' => mb_substr(($item->product->name ?? 'Produk') . ' (' . ($item->product->size ?? '50ml') . ')', 0, 50),
+                'name' => mb_substr(($item->product->name ?? $item->product_name ?? 'Produk') . ' (' . ($item->product->size ?? '50ml') . ')', 0, 50),
             ];
         }
 
-        // Add Shipping Cost as an Item
         if ($order->shipping_cost > 0) {
             $items[] = [
                 'id' => 'SHIPPING',
@@ -57,7 +84,7 @@ class MidtransService
             ];
         }
 
-        // 2. Build Snap Request Payload
+        // 2. Base Core API Payload
         $payload = [
             'transaction_details' => [
                 'order_id' => $order->order_number,
@@ -75,23 +102,6 @@ class MidtransService
                     'city' => $order->shipping_city,
                 ],
             ],
-            'enabled_payments' => [
-                'qris',
-                'gopay',
-                'shopeepay',
-                'bca_va',
-                'bni_va',
-                'bri_va',
-                'echannel',
-                'permata_va',
-                'other_va',
-                'credit_card',
-                'alfamart',
-                'indomaret',
-            ],
-            'credit_card' => [
-                'secure' => true,
-            ],
             'custom_expiry' => [
                 'order_time' => Carbon::now()->format('Y-m-d H:i:s O'),
                 'expiry_duration' => 24,
@@ -99,36 +109,122 @@ class MidtransService
             ],
         ];
 
-        // 3. Attempt API call to Midtrans Sandbox / Production
-        if ($this->serverKey) {
-            try {
-                $response = Http::withBasicAuth($this->serverKey, '')
-                    ->acceptJson()
-                    ->post($this->snapBaseUrl, $payload);
+        // 3. Payment Method Specific Mapping
+        switch ($method) {
+            case 'qris':
+                $payload['payment_type'] = 'qris';
+                $payload['qris'] = [
+                    'acquirer' => 'gopay',
+                ];
+                break;
 
-                if ($response->successful() && isset($response->json()['token'])) {
-                    $token = $response->json()['token'];
-                    $order->update([
-                        'snap_token' => $token,
-                        'payment_expired_at' => $order->payment_expired_at ?? now()->addHours(24),
-                    ]);
-                    return $token;
-                }
-                
-                Log::warning('Midtrans Snap API returned non-200: ' . $response->body());
-            } catch (\Exception $e) {
-                Log::error('Midtrans Snap API Error: ' . $e->getMessage());
-            }
+            case 'gopay':
+                $payload['payment_type'] = 'gopay';
+                $payload['gopay'] = [
+                    'enable_callback' => true,
+                    'callback_url' => route('orders.payment', $order->id),
+                ];
+                break;
+
+            case 'shopeepay':
+                $payload['payment_type'] = 'shopeepay';
+                $payload['shopeepay'] = [
+                    'callback_url' => route('orders.payment', $order->id),
+                ];
+                break;
+
+            case 'bca':
+            case 'bni':
+            case 'bri':
+                $payload['payment_type'] = 'bank_transfer';
+                $payload['bank_transfer'] = [
+                    'bank' => $method,
+                ];
+                break;
+
+            case 'permata':
+                $payload['payment_type'] = 'permata';
+                $payload['bank_transfer'] = [
+                    'permata' => [
+                        'recipient_name' => mb_substr(preg_replace('/[^A-Za-z0-9 ]/', '', $order->shipping_name) ?: 'Parfum IDF', 0, 20),
+                    ],
+                ];
+                break;
+
+            case 'mandiri':
+                $payload['payment_type'] = 'echannel';
+                $payload['echannel'] = [
+                    'bill_info1' => 'Payment:',
+                    'bill_info2' => mb_substr($order->order_number, 0, 30),
+                ];
+                break;
+
+            case 'alfamart':
+            case 'indomaret':
+                $payload['payment_type'] = 'cstore';
+                $payload['cstore'] = [
+                    'store' => $method,
+                    'message' => mb_substr('Pembayaran ' . $order->order_number, 0, 50),
+                ];
+                break;
         }
 
-        // Fallback simulated token for local testing without network / invalid credentials
-        $simulatedToken = 'SNAP-SIMULATED-' . strtoupper(md5($order->order_number));
-        $order->update([
-            'snap_token' => $simulatedToken,
-            'payment_expired_at' => $order->payment_expired_at ?? now()->addHours(24),
-        ]);
+        // 4. Send Charge Request to Midtrans Core API
+        try {
+            $response = Http::withBasicAuth($this->serverKey, '')
+                ->acceptJson()
+                ->asJson()
+                ->timeout(20)
+                ->post($this->chargeUrl, $payload);
+        } catch (\Exception $e) {
+            Log::error('Midtrans Core API Charge Error: ' . $e->getMessage());
+            throw new \RuntimeException('Tidak dapat terhubung ke layanan pembayaran Midtrans: ' . $e->getMessage());
+        }
 
-        return $simulatedToken;
+        $data = $response->json() ?? [];
+        $statusCode = (string) ($data['status_code'] ?? $response->status());
+
+        if (!$response->successful() || !in_array($statusCode, ['200', '201', '202'], true)) {
+            Log::warning('Midtrans Core API menolak charge: ' . $response->body());
+            $message = $data['status_message']
+                ?? ($data['error_messages'][0] ?? ('HTTP ' . $response->status()));
+
+            throw new \RuntimeException('Pembayaran Midtrans gagal diproses: ' . $message);
+        }
+
+        // Persist returned payment details & expiry
+        $this->updateOrderFromPaymentStatus($order, $data);
+
+        // Ensure chosen bank/store name is preserved if Midtrans omits it in charge response
+        if (empty($order->payment_bank) && in_array($method, ['bca', 'bni', 'bri', 'mandiri', 'permata', 'alfamart', 'indomaret'], true)) {
+            $order->update(['payment_bank' => $method]);
+        }
+
+        return $data;
+    }
+
+    /**
+     * Try to cancel a pending transaction at Midtrans Core API.
+     * Errors are logged and ignored so local cancellation always succeeds.
+     */
+    public function cancelTransaction(string $orderNumber): bool
+    {
+        if ($this->serverKey === '') {
+            return false;
+        }
+
+        try {
+            $url = $this->apiBaseUrl . '/' . $orderNumber . '/cancel';
+            $response = Http::withBasicAuth($this->serverKey, '')
+                ->acceptJson()
+                ->timeout(10)
+                ->post($url);
+
+            return $response->successful();
+        } catch (\Exception $e) {
+            Log::warning("Midtrans Cancel API ignored error for {$orderNumber}: " . $e->getMessage());
+            return false;
+        }
     }
 
     /**
@@ -136,7 +232,7 @@ class MidtransService
      */
     public function getTransactionStatus(string $orderNumber): ?array
     {
-        if (!$this->serverKey) {
+        if ($this->serverKey === '') {
             return null;
         }
 
@@ -188,10 +284,11 @@ class MidtransService
         }
         if (isset($status['actions']) && is_array($status['actions'])) {
             foreach ($status['actions'] as $action) {
-                if (($action['name'] ?? '') === 'generate-qr-code') {
+                $actionName = $action['name'] ?? '';
+                if (in_array($actionName, ['generate-qr-code', 'generate-qr-code-v2'], true)) {
                     $updateData['payment_qr_url'] = $action['url'] ?? null;
                 }
-                if (($action['name'] ?? '') === 'deeplink-redirect') {
+                if ($actionName === 'deeplink-redirect') {
                     $updateData['payment_deeplink_url'] = $action['url'] ?? null;
                 }
             }
@@ -216,12 +313,22 @@ class MidtransService
         if ($transactionStatus === 'settlement' || ($transactionStatus === 'capture' && $fraudStatus === 'accept')) {
             $updateData['payment_status'] = 'paid';
             $updateData['order_status'] = $order->order_status === 'pending' ? 'processing' : $order->order_status;
-            $updateData['paid_at'] = $order->paid_at ?? now();
+            if (!$order->paid_at) {
+                if (!empty($status['settlement_time'])) {
+                    try {
+                        $updateData['paid_at'] = Carbon::parse($status['settlement_time']);
+                    } catch (\Exception $e) {
+                        $updateData['paid_at'] = now();
+                    }
+                } else {
+                    $updateData['paid_at'] = now();
+                }
+            }
         } elseif ($transactionStatus === 'pending') {
             $updateData['payment_status'] = 'unpaid';
         } elseif (in_array($transactionStatus, ['deny', 'cancel', 'expire'])) {
             $isAlreadyCancelled = ($order->payment_status === 'expired' || $order->order_status === 'cancelled');
-            
+
             $updateData['payment_status'] = 'expired';
             $updateData['order_status'] = 'cancelled';
 
@@ -236,6 +343,7 @@ class MidtransService
 
     /**
      * Verify Midtrans Signature Key for webhook notifications.
+     * Selalu menolak jika kunci atau signature kosong (tidak ada lagi jalur "mock").
      */
     public function verifyNotificationSignature(array $payload): bool
     {
@@ -244,8 +352,8 @@ class MidtransService
         $grossAmount = $payload['gross_amount'] ?? '';
         $signatureKey = $payload['signature_key'] ?? '';
 
-        if (!$this->serverKey || !$signatureKey || $signatureKey === 'mock_signature') {
-            return true; // Return true in test environment or mock payload
+        if ($this->serverKey === '' || $signatureKey === '') {
+            return false;
         }
 
         $expectedSignature = hash('sha512', $orderId . $statusCode . $grossAmount . $this->serverKey);

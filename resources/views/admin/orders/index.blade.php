@@ -69,11 +69,23 @@
                                 <span class="text-[10px] text-gray-500">{{ $order->shipping_phone }}</span>
                             </td>
                             <td class="p-4">
-                                <span class="font-bold text-gray-800 block text-[11px]">{{ $order->formatted_payment_type }}</span>
+                                <span class="font-bold text-gray-900 block text-[11px]">{{ $order->formatted_payment_type }}</span>
+                                <div class="flex flex-wrap items-center gap-1 mt-0.5">
+                                    @if($order->payment_type)
+                                        <span class="font-mono text-[9px] bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded border border-gray-200">
+                                            {{ $order->payment_type }}
+                                        </span>
+                                    @endif
+                                    @if($order->payment_bank)
+                                        <span class="text-[9px] font-bold text-pink-900 uppercase bg-pink-50 px-1.5 py-0.5 rounded border border-pink-200">
+                                            {{ $order->payment_bank }}
+                                        </span>
+                                    @endif
+                                </div>
                                 @if($order->va_number)
-                                    <span class="font-mono text-[10px] text-amber-700 block">VA: {{ $order->va_number }}</span>
+                                    <span class="font-mono text-[10px] text-amber-800 font-bold block mt-0.5">VA: {{ $order->va_number }}</span>
                                 @elseif($order->payment_code)
-                                    <span class="font-mono text-[10px] text-rose-700 block">Kode: {{ $order->payment_code }}</span>
+                                    <span class="font-mono text-[10px] text-rose-800 font-bold block mt-0.5">Kode: {{ $order->payment_code }}</span>
                                 @endif
                             </td>
                             <td class="p-4 font-serif-luxury font-bold text-pink-900 text-sm">{{ $order->formatted_grand_total }}</td>
@@ -84,8 +96,13 @@
                                         @case('expired') bg-rose-100 text-rose-800 border border-rose-300 @break
                                         @default bg-amber-100 text-amber-800 border border-amber-300
                                     @endswitch">
-                                    {{ $order->payment_status === 'paid' ? 'LUNAS' : strtoupper($order->payment_status) }}
+                                    {{ $order->payment_status === 'paid' ? 'LUNAS (PAID)' : strtoupper($order->payment_status) }}
                                 </span>
+                                @if($order->paid_at)
+                                    <span class="block text-[10px] text-emerald-700 font-semibold mt-1">
+                                        <i class="fa-solid fa-check text-[9px] mr-1"></i>{{ $order->paid_at->format('d/m/Y H:i') }}
+                                    </span>
+                                @endif
                             </td>
                             <td class="p-4">
                                 <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-purple-100 text-purple-800 border border-purple-200">

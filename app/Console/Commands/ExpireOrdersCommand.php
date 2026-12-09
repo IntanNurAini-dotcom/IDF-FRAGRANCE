@@ -41,7 +41,7 @@ class ExpireOrdersCommand extends Command
 
         $count = 0;
         foreach ($expiredOrders as $order) {
-            // Check status with Midtrans API first if snap_token is present
+            // Check status with Midtrans API first if transaction exists
             $status = $midtransService->getTransactionStatus($order->order_number);
             
             if ($status && isset($status['transaction_status'])) {

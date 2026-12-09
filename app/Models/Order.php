@@ -94,31 +94,51 @@ class Order extends Model
         return $this->payment_status === 'unpaid' && !$this->isExpired();
     }
 
-    public function getFormattedPaymentTypeAttribute(): string
+    public function hasPaymentData(): bool
     {
-        if ($this->payment_type === 'manual_transfer') {
-            return 'Transfer Bank Manual';
+        return !empty($this->payment_type)
+            && (!empty($this->va_number)
+                || !empty($this->payment_qr_url)
+                || !empty($this->payment_deeplink_url)
+                || !empty($this->payment_code));
+    }
+
+    public function getMandiriBillPartsAttribute(): array
+    {
+        $parts = preg_split('/\s+/', trim((string) $this->va_number), 2);
+        if (count($parts) === 2) {
+            return [
+                'biller_code' => $parts[0],
+                'bill_key' => $parts[1],
+            ];
         }
 
+        return [
+            'biller_code' => null,
+            'bill_key' => (string) $this->va_number,
+        ];
+    }
+
+    public function getFormattedPaymentTypeAttribute(): string
+    {
         $bank = strtoupper($this->payment_bank ?? '');
 
         switch ($this->payment_type) {
             case 'bank_transfer':
-            case 'echannel':
             case 'permata':
                 return $bank ? "Virtual Account {$bank}" : 'Virtual Account';
+            case 'echannel':
+                return 'Mandiri Bill / Virtual Account';
             case 'qris':
-                return 'QRIS (Gopay/OVO/Dana/LinkAja/ShopeePay)';
+                return 'QRIS';
             case 'gopay':
                 return 'GoPay';
             case 'shopeepay':
                 return 'ShopeePay';
             case 'cstore':
-                return $bank ? "Gerai {$bank}" : 'Gerai / Convenience Store';
-            case 'credit_card':
-                return 'Kartu Kredit / Debit';
+                return $bank ? ucfirst(strtolower($bank)) : 'Gerai Retail';
             default:
-                return $this->payment_type ? ucfirst(str_replace('_', ' ', $this->payment_type)) : 'Midtrans Payment';
+                return $this->payment_type ? ucfirst(str_replace('_', ' ', $this->payment_type)) : 'Belum Dipilih';
         }
     }
 }

@@ -19,91 +19,344 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
+        :root {
+            /* WCAG AA Compliant Design Tokens */
+            --brand-plum: #2B1224;          /* Main primary text & dark surfaces */
+            --brand-plum-deep: #4A1D3A;     /* Dark gradient stop */
+            --brand-plum-dark: #1F0B19;     /* Deepest footer & hero stop */
+            --brand-secondary: #5A3A47;     /* Secondary text (contrast > 7:1 on cream) */
+            --brand-muted: #785161;         /* Muted caption text (contrast > 4.5:1) */
+            --brand-cream: #FFF8F4;         /* Page background cream */
+            --brand-cream-text: #FFF1E6;    /* Text on dark plum (contrast > 13:1) */
+            --brand-blush: #FFE9F0;         /* Soft blush page background tint */
+            --brand-border: #F0CFD9;        /* Card & section divider borders */
+            --brand-rose: #B0455F;          /* Rose gold text accent (contrast >= 4.5:1) */
+            --brand-rose-deco: #D4748B;     /* Decorative rose accent */
+            --brand-gold: #8A6200;          /* Dark gold text on light bg (contrast >= 5.5:1) */
+            --brand-gold-light: #E7C873;    /* Light gold text on dark bg (contrast >= 9.8:1) */
+            --brand-btn-start: #C2185B;     /* Primary button gradient start */
+            --brand-btn-end: #8E2457;       /* Primary button gradient end */
+            --brand-btn-hover-start: #A2134B;
+            --brand-btn-hover-end: #731A45;
+        }
+
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #FDF8F5;
-            color: #2D1527;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(180deg, #FFF0F5 0%, #FEDCE7 25%, #FFF2F6 55%, #FEDCE7 85%, #FFF0F5 100%);
+            background-attachment: fixed;
+            color: #2B1224;
+            font-size: 1rem;
+            line-height: 1.6;
         }
+
         .font-serif-luxury {
-            font-family: 'Playfair Display', serif;
+            font-family: 'Playfair Display', Georgia, serif;
         }
+
+        /* High-contrast Rose Gold & Gold Text Utilities */
+        .text-plum {
+            color: #2B1224 !important;
+        }
+        .text-secondary-plum {
+            color: #5A3A47 !important;
+        }
+        .text-rose-dark {
+            color: #B0455F !important;
+        }
+        .text-gold-dark {
+            color: #8A6200 !important;
+        }
+        .text-gold-light {
+            color: #E7C873 !important;
+        }
+
+        /* Gradient & Badges */
         .bg-pink-gold-gradient {
-            background: linear-gradient(135deg, #7A1C4E 0%, #B8477D 45%, #D96E9F 75%, #8B2057 100%);
+            background: linear-gradient(135deg, #FFE0EC 0%, #FED0E0 50%, #FFF0F6 100%);
         }
         .bg-rose-gold {
-            background: linear-gradient(135deg, #E8A5C8 0%, #D484B7 50%, #C25993 100%);
+            background: linear-gradient(135deg, #B0455F 0%, #8E2457 100%);
         }
-        .text-gold {
-            color: #D4AF37;
+
+        /* Primary Button (WCAG AA Contrast >= 5.5:1) */
+        .btn-pink-gold, .btn-primary {
+            background: linear-gradient(135deg, #C2185B 0%, #8E2457 100%) !important;
+            color: #FFFFFF !important;
+            font-weight: 600;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 14px rgba(142, 36, 87, 0.35);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
-        .border-gold {
-            border-color: #E8A5C8;
+        .btn-pink-gold:hover, .btn-primary:hover {
+            background: linear-gradient(135deg, #A2134B 0%, #731A45 100%) !important;
+            box-shadow: 0 6px 20px rgba(142, 36, 87, 0.5);
+            transform: translateY(-2px);
+            color: #FFFFFF !important;
         }
-        .bg-gold-light {
-            background-color: #FFF9F2;
+        .btn-pink-gold:focus-visible, .btn-primary:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9), 0 0 0 5px #8E2457 !important;
         }
-        .btn-pink-gold {
-            background: linear-gradient(135deg, #D484B7 0%, #C25993 100%);
-            color: #ffffff;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(212, 132, 183, 0.3);
+
+        /* Secondary Luxury Button */
+        .btn-secondary-luxury {
+            background: #FFFFFF !important;
+            color: #2B1224 !important;
+            border: 1.5px solid #F0CFD9 !important;
+            font-weight: 600;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
-        .btn-pink-gold:hover {
-            background: linear-gradient(135deg, #C25993 0%, #A33A76 100%);
-            box-shadow: 0 6px 20px rgba(212, 132, 183, 0.5);
+        .btn-secondary-luxury:hover {
+            background: #FFE9F0 !important;
+            border-color: #B0455F !important;
+            color: #B0455F !important;
             transform: translateY(-2px);
         }
+
+        /* Luxury Card with Hover Lift */
         .card-luxury {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(232, 165, 200, 0.3);
-            box-shadow: 0 10px 30px rgba(74, 30, 60, 0.05);
+            background: #FFFFFF;
+            border: 1px solid #F0CFD9;
+            box-shadow: 0 10px 30px rgba(43, 18, 36, 0.05);
             border-radius: 1.25rem;
-            transition: all 0.3s ease;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
         }
         .card-luxury:hover {
-            box-shadow: 0 15px 35px rgba(212, 132, 183, 0.2);
-            border-color: rgba(212, 132, 183, 0.6);
+            box-shadow: 0 16px 36px rgba(43, 18, 36, 0.1);
+            border-color: #D4748B;
+            transform: translateY(-4px);
+        }
+
+        /* Eyebrow & Luxury Divider */
+        .eyebrow-label {
+            font-size: 0.8125rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: #B0455F;
+            display: block;
+        }
+        .luxury-divider {
+            width: 3.5rem;
+            height: 3px;
+            background: linear-gradient(90deg, #B0455F 0%, #8A6200 100%);
+            margin: 0.85rem auto 0;
+            border-radius: 9999px;
+        }
+        .luxury-divider-left {
+            margin-left: 0;
+            margin-right: auto;
+        }
+
+        /* Navbar Links with Smooth Gold Underline on Hover */
+        .nav-link-luxury {
+            position: relative;
+            color: #2B1224;
+            font-weight: 600;
+            font-size: 0.9375rem;
+            transition: color 0.25s ease;
+            text-decoration: none;
+            padding-bottom: 0.35rem;
+        }
+        .nav-link-luxury::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, #B0455F 0%, #8A6200 100%);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .nav-link-luxury:hover {
+            color: #B0455F;
+        }
+        .nav-link-luxury:hover::after, .nav-link-luxury.active::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+        .nav-link-luxury.active {
+            color: #B0455F;
+            font-weight: 700;
+        }
+
+        /* Luxury Footer Styling (WCAG AAA High Contrast Plum & Champagne Gold) */
+        .footer-luxury {
+            background: linear-gradient(180deg, #2B1224 0%, #200B1A 40%, #170513 100%) !important;
+            color: #FFF1E6 !important;
+            border-top: 2px solid #8A6200 !important;
+            box-shadow: 0 -15px 40px rgba(23, 5, 19, 0.7) !important;
+        }
+        .footer-heading {
+            font-family: 'Playfair Display', serif !important;
+            color: #E7C873 !important;
+            font-size: 0.9375rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.08em !important;
+            text-transform: uppercase !important;
+        }
+        .footer-accent-line {
+            width: 2.5rem;
+            height: 2px;
+            background: linear-gradient(90deg, #E7C873 0%, rgba(231, 200, 115, 0) 100%);
+            margin-top: 0.35rem;
+            margin-bottom: 0.85rem;
+        }
+        .footer-link {
+            color: #FFF1E6 !important;
+            font-size: 0.875rem !important;
+            font-weight: 500 !important;
+            transition: all 0.25s ease !important;
+            display: inline-block !important;
+            text-decoration: none !important;
+        }
+        .footer-link:hover {
+            color: #E7C873 !important;
+            transform: translateX(4px) !important;
+        }
+        .footer-desc {
+            color: #FFF1E6 !important;
+            font-size: 0.875rem !important;
+            line-height: 1.65 !important;
+        }
+        .footer-social-btn {
+            width: 2.5rem !important;
+            height: 2.5rem !important;
+            border-radius: 9999px !important;
+            background: rgba(255, 255, 255, 0.08) !important;
+            border: 1px solid rgba(231, 200, 115, 0.35) !important;
+            color: #E7C873 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 0.9375rem !important;
+            transition: all 0.3s ease !important;
+            text-decoration: none !important;
+        }
+        .footer-social-btn:hover {
+            background: linear-gradient(135deg, #E7C873 0%, #D4AF37 100%) !important;
+            border-color: #E7C873 !important;
+            color: #2B1224 !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 20px rgba(231, 200, 115, 0.35) !important;
+        }
+        .footer-contact-item {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.75rem !important;
+            color: #FFF1E6 !important;
+            font-size: 0.875rem !important;
+            font-weight: 500 !important;
+            text-decoration: none !important;
+            transition: all 0.25s ease !important;
+        }
+        .footer-contact-item:hover {
+            color: #E7C873 !important;
+        }
+        .footer-contact-badge {
+            width: 2rem !important;
+            height: 2rem !important;
+            border-radius: 9999px !important;
+            background: rgba(231, 200, 115, 0.15) !important;
+            border: 1px solid rgba(231, 200, 115, 0.4) !important;
+            color: #E7C873 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex-shrink: 0 !important;
+            font-size: 0.8125rem !important;
+            transition: all 0.25s ease !important;
+        }
+        .footer-contact-item:hover .footer-contact-badge {
+            background: #E7C873 !important;
+            color: #2B1224 !important;
+            border-color: #E7C873 !important;
+        }
+        .footer-copyright {
+            color: #FFF1E6 !important;
+            font-size: 0.875rem !important;
+            font-weight: 500 !important;
+        }
+        .floating-wa-btn {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%) !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 10px 25px rgba(18, 140, 126, 0.45) !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+            transition: all 0.3s ease !important;
+            text-decoration: none !important;
+        }
+        .floating-wa-btn:hover {
+            transform: scale(1.05) translateY(-2px) !important;
+            box-shadow: 0 14px 30px rgba(18, 140, 126, 0.6) !important;
+        }
+
+        /* Animations */
+        @keyframes luxuryFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .animate-fade-in {
+                animation: luxuryFadeIn 0.5s ease-out forwards;
+            }
         }
     </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col justify-between">
-    <!-- Top Bar Notice -->
-    <div class="bg-pink-gold-gradient text-amber-100 text-xs py-2 px-4 text-center tracking-widest font-medium border-b border-white/20">
-        {{ config('store.top_bar_notice') }}
+    <!-- Top Bar Notice (High Contrast Dark Plum to Deep Plum with Light Gold Accent) -->
+    <div class="text-xs py-2 px-4 text-center tracking-widest font-semibold border-b border-amber-400/20 shadow-xs"
+         style="background: linear-gradient(90deg, #2B1224 0%, #4A1D3A 50%, #2B1224 100%); color: #FFF1E6;">
+        <span class="inline-flex items-center gap-2">
+            <i class="fa-solid fa-crown text-[#E7C873] text-[11px]"></i>
+            <span>{{ config('store.top_bar_notice') }}</span>
+        </span>
     </div>
 
     <!-- Navigation Header -->
-    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-pink-100 shadow-sm">
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#F0CFD9] shadow-xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20">
                 
                 <!-- Logo Brand -->
                 <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-                    <div class="w-11 h-11 rounded-full bg-rose-gold flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-300">
+                    <div class="w-11 h-11 rounded-full flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-300"
+                         style="background: linear-gradient(135deg, #C2185B 0%, #8E2457 100%);">
                         <i class="fa-solid fa-spray-can text-white text-lg"></i>
                     </div>
                     <div>
-                        <span class="font-serif-luxury font-bold text-2xl tracking-wider text-pink-950 block leading-none">PARFUM <span class="text-pink-600">IDF</span></span>
-                        <span class="text-[10px] tracking-[0.25em] text-pink-500 font-semibold uppercase block mt-1">Haute Parfumerie</span>
+                        <span class="font-serif-luxury font-bold text-2xl tracking-wider text-[#2B1224] block leading-none">PARFUM <span class="text-[#B0455F]">IDF</span></span>
+                        <span class="text-[11px] tracking-[0.25em] text-[#8A6200] font-bold uppercase block mt-1">Haute Parfumerie</span>
                     </div>
                 </a>
 
-                <!-- Desktop Navigation Links -->
-                <nav class="hidden md:flex items-center space-x-8 font-medium text-sm text-gray-700">
-                    <a href="{{ route('home') }}" class="hover:text-pink-600 transition-colors {{ request()->routeIs('home') ? 'text-pink-600 font-semibold border-b-2 border-pink-500 pb-1' : '' }}">
+                <!-- Desktop Navigation Links with Gold Line Animation -->
+                <nav class="hidden md:flex items-center space-x-8 font-medium text-sm">
+                    <a href="{{ route('home') }}" class="nav-link-luxury {{ request()->routeIs('home') ? 'active' : '' }}">
                         Beranda
                     </a>
-                    <a href="{{ route('catalog.index') }}" class="hover:text-pink-600 transition-colors {{ request()->routeIs('catalog.*') ? 'text-pink-600 font-semibold border-b-2 border-pink-500 pb-1' : '' }}">
+                    <a href="{{ route('catalog.index') }}" class="nav-link-luxury {{ request()->routeIs('catalog.*') ? 'active' : '' }}">
                         Katalog Wewangian
                     </a>
                     @auth
-                        <a href="{{ route('orders.index') }}" class="hover:text-pink-600 transition-colors {{ request()->routeIs('orders.*') ? 'text-pink-600 font-semibold border-b-2 border-pink-500 pb-1' : '' }}">
+                        <a href="{{ route('orders.index') }}" class="nav-link-luxury {{ request()->routeIs('orders.*') ? 'active' : '' }}">
                             Pesanan Saya
                         </a>
                         @if(Auth::user()->isAdmin())
-                            <a href="{{ route('admin.dashboard') }}" class="px-3 py-1.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold hover:bg-amber-200 transition-all flex items-center gap-1.5">
-                                <i class="fa-solid fa-crown text-amber-600"></i> Admin Panel
+                            <a href="{{ route('admin.dashboard') }}" class="px-3.5 py-1.5 rounded-full bg-amber-50 text-[#8A6200] border border-amber-300 text-xs font-bold hover:bg-amber-100 transition-all flex items-center gap-1.5 shadow-2xs">
+                                <i class="fa-solid fa-crown text-[#8A6200]"></i> Admin Panel
                             </a>
                         @endif
                     @endauth
@@ -114,8 +367,8 @@
                     <!-- Search Bar Shortcut -->
                     <form action="{{ route('catalog.index') }}" method="GET" class="hidden sm:flex items-center relative">
                         <input type="text" name="q" placeholder="Cari parfum, notes..." value="{{ request('q') }}"
-                            class="w-44 focus:w-60 transition-all duration-300 pl-9 pr-4 py-1.5 text-xs rounded-full border border-pink-200 bg-pink-50/50 focus:bg-white focus:border-pink-500 focus:ring-0">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3 text-pink-400 text-xs"></i>
+                            class="w-48 focus:w-64 transition-all duration-300 pl-9 pr-4 py-2 text-xs rounded-full border border-[#F0CFD9] bg-[#FFF8F4] text-[#2B1224] placeholder-[#5A3A47] focus:bg-white focus:border-[#B0455F] focus:ring-0">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 text-[#B0455F] text-xs"></i>
                     </form>
 
                     <!-- Cart Icon -->
@@ -123,16 +376,16 @@
                         @php
                             $cartCount = \App\Models\Cart::where('user_id', Auth::id())->sum('quantity');
                         @endphp
-                        <a href="{{ route('cart.index') }}" class="relative p-2 text-gray-700 hover:text-pink-600 transition-colors">
+                        <a href="{{ route('cart.index') }}" class="relative p-2 text-[#2B1224] hover:text-[#B0455F] transition-colors" title="Keranjang Belanja">
                             <i class="fa-solid fa-bag-shopping text-xl"></i>
                             @if($cartCount > 0)
-                                <span class="absolute -top-1 -right-1 bg-pink-600 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
+                                <span class="absolute -top-1 -right-1 bg-[#C2185B] text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
                                     {{ $cartCount }}
                                 </span>
                             @endif
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="relative p-2 text-gray-700 hover:text-pink-600 transition-colors">
+                        <a href="{{ route('login') }}" class="relative p-2 text-[#2B1224] hover:text-[#B0455F] transition-colors" title="Keranjang Belanja">
                             <i class="fa-solid fa-bag-shopping text-xl"></i>
                         </a>
                     @endauth
@@ -140,31 +393,31 @@
                     <!-- User Profile / Auth Dropdown -->
                     @auth
                         <div x-data="{ open: false }" class="relative">
-                            <button @click="open = !open" class="flex items-center gap-2 text-sm font-semibold text-gray-800 hover:text-pink-600 focus:outline-none">
-                                <div class="w-8 h-8 rounded-full bg-pink-100 border border-pink-300 text-pink-700 flex items-center justify-center font-bold text-xs">
+                            <button @click="open = !open" class="flex items-center gap-2 text-sm font-semibold text-[#2B1224] hover:text-[#B0455F] focus:outline-none">
+                                <div class="w-8 h-8 rounded-full bg-[#FFE9F0] border border-[#F0CFD9] text-[#B0455F] flex items-center justify-center font-bold text-xs">
                                     {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
                                 </div>
-                                <span class="hidden lg:inline text-xs">{{ Auth::user()->name }}</span>
-                                <i class="fa-solid fa-chevron-down text-[10px] text-gray-400"></i>
+                                <span class="hidden lg:inline text-xs font-bold text-[#2B1224]">{{ Auth::user()->name }}</span>
+                                <i class="fa-solid fa-chevron-down text-[10px] text-[#5A3A47]"></i>
                             </button>
 
                             <div x-show="open" @click.away="open = false" x-transition
-                                class="absolute right-0 mt-3 w-48 bg-white rounded-xl shadow-xl border border-pink-100 py-2 z-50">
-                                <div class="px-4 py-2 border-b border-gray-100">
-                                    <p class="text-xs text-gray-500">Login sebagai:</p>
-                                    <p class="text-xs font-bold text-gray-800 truncate">{{ Auth::user()->email }}</p>
+                                class="absolute right-0 mt-3 w-52 bg-white rounded-2xl shadow-xl border border-[#F0CFD9] py-2 z-50">
+                                <div class="px-4 py-2 border-b border-[#F0CFD9]/50">
+                                    <p class="text-[11px] text-[#5A3A47]">Login sebagai:</p>
+                                    <p class="text-xs font-bold text-[#2B1224] truncate">{{ Auth::user()->email }}</p>
                                 </div>
-                                <a href="{{ route('orders.index') }}" class="block px-4 py-2 text-xs text-gray-700 hover:bg-pink-50 hover:text-pink-600">
-                                    <i class="fa-solid fa-box mr-2 text-pink-400"></i> Pesanan Saya
+                                <a href="{{ route('orders.index') }}" class="block px-4 py-2.5 text-xs font-semibold text-[#2B1224] hover:bg-[#FFE9F0] hover:text-[#B0455F] transition-colors">
+                                    <i class="fa-solid fa-box mr-2 text-[#B0455F]"></i> Pesanan Saya
                                 </a>
                                 @if(Auth::user()->isAdmin())
-                                    <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-xs text-amber-700 font-semibold hover:bg-amber-50">
-                                        <i class="fa-solid fa-gauge mr-2 text-amber-500"></i> Dashboard Admin
+                                    <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2.5 text-xs text-[#8A6200] font-bold hover:bg-amber-50 transition-colors">
+                                        <i class="fa-solid fa-gauge mr-2 text-[#8A6200]"></i> Dashboard Admin
                                     </a>
                                 @endif
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
-                                    <button type="submit" class="w-full text-left px-4 py-2 text-xs text-red-600 hover:bg-red-50">
+                                    <button type="submit" class="w-full text-left px-4 py-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors">
                                         <i class="fa-solid fa-right-from-bracket mr-2"></i> Keluar
                                     </button>
                                 </form>
@@ -172,8 +425,8 @@
                         </div>
                     @else
                         <div class="flex items-center gap-2">
-                            <a href="{{ route('login') }}" class="text-xs font-semibold text-pink-700 hover:text-pink-900 px-3 py-2">Masuk</a>
-                            <a href="{{ route('register') }}" class="text-xs font-semibold btn-pink-gold px-4 py-2 rounded-full">Daftar</a>
+                            <a href="{{ route('login') }}" class="text-xs font-bold text-[#2B1224] hover:text-[#B0455F] px-3 py-2 transition-colors">Masuk</a>
+                            <a href="{{ route('register') }}" class="text-xs font-bold btn-pink-gold px-5 py-2 rounded-full">Daftar</a>
                         </div>
                     @endauth
                 </div>
@@ -208,78 +461,198 @@
         @yield('content')
     </main>
 
-    <!-- Footer Pink Gold Luxury -->
-    <footer class="bg-pink-gold-gradient text-white pt-16 pb-8 border-t border-white/20 mt-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/20">
+    <!-- Footer Deep Plum & Pink Gold Luxury -->
+    <footer class="footer-luxury pt-16 pb-10 mt-16 relative overflow-hidden" style="background: linear-gradient(180deg, #2B1224 0%, #200B1A 40%, #170513 100%) !important; color: #FFF1E6 !important; border-top: 2px solid #8A6200 !important;">
+        <!-- Subtle luxury glow ornament in background -->
+        <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-pink-500/10 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-amber-400/10 blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12" style="border-bottom: 1px solid rgba(255, 255, 255, 0.12);">
                 <!-- Col 1: Brand Info -->
                 <div class="space-y-4">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-rose-gold flex items-center justify-center">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center shadow-md" style="background: linear-gradient(135deg, #C2185B 0%, #8E2457 100%);">
                             <i class="fa-solid fa-spray-can text-white text-base"></i>
                         </div>
-                        <span class="font-serif-luxury font-bold text-xl text-white tracking-wider">PARFUM IDF</span>
+                        <span class="font-serif-luxury font-bold text-xl tracking-wider" style="color: #FFFFFF !important;">PARFUM IDF</span>
                     </div>
-                    <p class="text-xs text-pink-200/80 leading-relaxed">
+                    <p class="footer-desc">
                         Rumah wewangian mewah dengan kombinasi ekstrak bunga pilihan, kayu berharga, dan piramida aroma bertaraf internasional.
                     </p>
-                    <div class="flex space-x-3 pt-2">
-                        <a href="#" class="w-8 h-8 rounded-full bg-pink-900/60 hover:bg-pink-600 flex items-center justify-center text-pink-200 text-xs transition-colors"><i class="fa-brands fa-instagram"></i></a>
-                        <a href="#" class="w-8 h-8 rounded-full bg-pink-900/60 hover:bg-pink-600 flex items-center justify-center text-pink-200 text-xs transition-colors"><i class="fa-brands fa-tiktok"></i></a>
-                        <a href="#" class="w-8 h-8 rounded-full bg-pink-900/60 hover:bg-pink-600 flex items-center justify-center text-pink-200 text-xs transition-colors"><i class="fa-brands fa-whatsapp"></i></a>
+                    <!-- 4 Social Icons: Instagram, TikTok, WhatsApp, Shopee -->
+                    <div class="flex items-center space-x-3 pt-2">
+                        <a href="{{ config('store.instagram_url') }}" 
+                           target="_blank" 
+                           rel="noopener noreferrer" 
+                           aria-label="Instagram Resmi Parfum IDF" 
+                           class="footer-social-btn"
+                           title="Instagram">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="{{ config('store.tiktok_url') }}" 
+                           target="_blank" 
+                           rel="noopener noreferrer" 
+                           aria-label="TikTok Resmi Parfum IDF" 
+                           class="footer-social-btn"
+                           title="TikTok">
+                            <i class="fa-brands fa-tiktok"></i>
+                        </a>
+                        <a href="{{ config('store.whatsapp_url') }}" 
+                           target="_blank" 
+                           rel="noopener noreferrer" 
+                           aria-label="WhatsApp Resmi Parfum IDF" 
+                           class="footer-social-btn"
+                           title="WhatsApp">
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </a>
+                        <a href="{{ config('store.shopee_url') }}" 
+                           target="_blank" 
+                           rel="noopener noreferrer" 
+                           aria-label="Shopee Resmi {{ config('store.shopee_name') }}" 
+                           class="footer-social-btn"
+                           title="Shopee">
+                            <svg role="img" viewBox="0 0 24 24" class="w-4 h-4 fill-current" xmlns="http://www.w3.org/2000/svg">
+                                <title>Shopee</title>
+                                <path d="M15.9414 17.9633c.229-1.879-.981-3.077-4.1758-4.0969-1.548-.528-2.277-1.22-2.26-2.1719.065-1.056 1.048-1.825 2.352-1.85a5.2898 5.2898 0 0 1 2.8838.89c.116.072.197.06.263-.039.09-.145.315-.494.39-.62.051-.081.061-.187-.068-.281-.185-.1369-.704-.4149-.983-.5319a6.4697 6.4697 0 0 0-2.5118-.514c-1.909.008-3.4129 1.215-3.5389 2.826-.082 1.1629.494 2.1078 1.73 2.8278.262.152 1.6799.716 2.2438.892 1.774.552 2.695 1.5419 2.478 2.6969-.197 1.047-1.299 1.7239-2.818 1.7439-1.2039-.046-2.2878-.537-3.1278-1.19l-.141-.11c-.104-.08-.218-.075-.287.03-.05.077-.376.547-.458.67-.077.108-.035.168.045.234.35.293.817.613 1.134.775a6.7097 6.7097 0 0 0 2.8289.727 4.9048 4.9048 0 0 0 2.0759-.354c1.095-.465 1.8029-1.394 1.9449-2.554zM11.9986 1.4009c-2.068 0-3.7539 1.95-3.8329 4.3899h7.6657c-.08-2.44-1.765-4.3899-3.8328-4.3899zm7.8516 22.5981-.08.001-15.7843-.002c-1.074-.04-1.863-.91-1.971-1.991l-.01-.195L1.298 6.2858a.459.459 0 0 1 .45-.494h4.9748C6.8448 2.568 9.1607 0 11.9996 0c2.8388 0 5.1537 2.5689 5.2757 5.7898h4.9678a.459.459 0 0 1 .458.483l-.773 15.5883-.007.131c-.094 1.094-.979 1.9769-2.0709 2.0059z"/>
+                            </svg>
+                        </a>
                     </div>
                 </div>
 
                 <!-- Col 2: Navigation -->
                 <div>
-                    <h4 class="font-serif-luxury text-amber-300 font-semibold text-sm mb-4 tracking-wider">Koleksi Wewangian</h4>
-                    <ul class="space-y-2 text-xs text-pink-100/70">
-                        <li><a href="{{ route('catalog.index', ['category' => 'parfum-idf']) }}" class="hover:text-pink-300 transition-colors">Parfum IDF</a></li>
-                        <li><a href="{{ route('catalog.index', ['category' => 'body-mist']) }}" class="hover:text-pink-300 transition-colors">Body Mist</a></li>
+                    <h4 class="footer-heading">Koleksi Wewangian</h4>
+                    <div class="footer-accent-line"></div>
+                    <ul class="space-y-3">
+                        <li>
+                            <a href="{{ route('catalog.index', ['category' => 'parfum-idf']) }}" class="footer-link">
+                                Parfum IDF
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('catalog.index', ['category' => 'body-mist']) }}" class="footer-link">
+                                Body Mist
+                            </a>
+                        </li>
                     </ul>
                 </div>
 
                 <!-- Col 3: Customer Care -->
                 <div>
-                    <h4 class="font-serif-luxury text-amber-300 font-semibold text-sm mb-4 tracking-wider">Bantuan & Layanan</h4>
-                    <ul class="space-y-2 text-xs text-pink-100/70">
-                        <li><a href="{{ route('orders.index') }}" class="hover:text-pink-300 transition-colors">Lacak Pesanan Saya</a></li>
-                        <li><a href="{{ route('home') }}#scent-pyramid" class="hover:text-pink-300 transition-colors">Panduan Piramida Aroma</a></li>
-                        <li><a href="{{ route('catalog.index') }}" class="hover:text-pink-300 transition-colors">Katalog Lengkap</a></li>
+                    <h4 class="footer-heading">Bantuan & Layanan</h4>
+                    <div class="footer-accent-line"></div>
+                    <ul class="space-y-3">
+                        <li>
+                            <a href="{{ route('orders.index') }}" class="footer-link">
+                                Lacak Pesanan Saya
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('home') }}#scent-pyramid" class="footer-link">
+                                Panduan Piramida Aroma
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url('/produk') }}" class="footer-link">
+                                Katalog Lengkap
+                            </a>
+                        </li>
                     </ul>
                 </div>
 
                 <!-- Col 4: Contact -->
-                <div class="space-y-3">
-                    <h4 class="font-serif-luxury text-amber-300 font-semibold text-sm mb-4 tracking-wider">Boutique IDF</h4>
-                    <p class="text-xs text-pink-100/70 flex items-start gap-2">
-                        <i class="fa-solid fa-location-dot text-amber-400 mt-1"></i>
-                        {{ config('store.address') }}
-                    </p>
-                    <p class="text-xs text-pink-100/70 flex items-center gap-2">
-                        <i class="fa-solid fa-envelope text-amber-400"></i>
-                        {{ config('store.email') }}
-                    </p>
-                    <p class="text-xs text-pink-100/70 flex items-center gap-2">
-                        <i class="fa-brands fa-whatsapp text-amber-400"></i>
-                        <a href="https://wa.me/{{ config('store.whatsapp') }}" target="_blank" class="hover:text-amber-300 transition-colors">
-                            +{{ config('store.whatsapp') }} (WhatsApp)
-                        </a>
-                    </p>
+                <div>
+                    <h4 class="footer-heading">Boutique IDF</h4>
+                    <div class="footer-accent-line"></div>
+                    <ul class="space-y-3">
+                        <!-- WhatsApp Direct Link -->
+                        <li>
+                            <a href="{{ config('store.whatsapp_url') }}" 
+                               target="_blank" 
+                               rel="noopener noreferrer" 
+                               class="footer-contact-item">
+                                <span class="footer-contact-badge">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                </span>
+                                <span>{{ config('store.whatsapp_display') }} (WhatsApp)</span>
+                            </a>
+                        </li>
+
+                        <!-- Shopee Direct Link -->
+                        @if(config('store.shopee_url'))
+                            <li>
+                                <a href="{{ config('store.shopee_url') }}" 
+                                   target="_blank" 
+                                   rel="noopener noreferrer" 
+                                   class="footer-contact-item">
+                                    <span class="footer-contact-badge">
+                                        <svg role="img" viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-current" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M15.9414 17.9633c.229-1.879-.981-3.077-4.1758-4.0969-1.548-.528-2.277-1.22-2.26-2.1719.065-1.056 1.048-1.825 2.352-1.85a5.2898 5.2898 0 0 1 2.8838.89c.116.072.197.06.263-.039.09-.145.315-.494.39-.62.051-.081.061-.187-.068-.281-.185-.1369-.704-.4149-.983-.5319a6.4697 6.4697 0 0 0-2.5118-.514c-1.909.008-3.4129 1.215-3.5389 2.826-.082 1.1629.494 2.1078 1.73 2.8278.262.152 1.6799.716 2.2438.892 1.774.552 2.695 1.5419 2.478 2.6969-.197 1.047-1.299 1.7239-2.818 1.7439-1.2039-.046-2.2878-.537-3.1278-1.19l-.141-.11c-.104-.08-.218-.075-.287.03-.05.077-.376.547-.458.67-.077.108-.035.168.045.234.35.293.817.613 1.134.775a6.7097 6.7097 0 0 0 2.8289.727 4.9048 4.9048 0 0 0 2.0759-.354c1.095-.465 1.8029-1.394 1.9449-2.554zM11.9986 1.4009c-2.068 0-3.7539 1.95-3.8329 4.3899h7.6657c-.08-2.44-1.765-4.3899-3.8328-4.3899zm7.8516 22.5981-.08.001-15.7843-.002c-1.074-.04-1.863-.91-1.971-1.991l-.01-.195L1.298 6.2858a.459.459 0 0 1 .45-.494h4.9748C6.8448 2.568 9.1607 0 11.9996 0c2.8388 0 5.1537 2.5689 5.2757 5.7898h4.9678a.459.459 0 0 1 .458.483l-.773 15.5883-.007.131c-.094 1.094-.979 1.9769-2.0709 2.0059z"/>
+                                        </svg>
+                                    </span>
+                                    <span>Shopee: {{ config('store.shopee_name') }}</span>
+                                </a>
+                            </li>
+                        @endif
+
+                        <!-- Conditional Address Display -->
+                        @if(config('store.address'))
+                            <li class="footer-contact-item">
+                                <span class="footer-contact-badge">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </span>
+                                <span>{{ config('store.address') }}</span>
+                            </li>
+                        @endif
+
+                        <!-- Conditional Email Display with mailto: -->
+                        @if(config('store.email'))
+                            <li>
+                                <a href="mailto:{{ config('store.email') }}" class="footer-contact-item">
+                                    <span class="footer-contact-badge">
+                                        <i class="fa-solid fa-envelope"></i>
+                                    </span>
+                                    <span>{{ config('store.email') }}</span>
+                                </a>
+                            </li>
+                        @endif
+                    </ul>
                 </div>
             </div>
 
-            <!-- Bottom Copyright -->
-            <div class="pt-8 text-center text-xs text-pink-300/60 flex flex-col sm:flex-row justify-between items-center gap-4">
-                <p>&copy; {{ date('Y') }} Parfum IDF. All rights reserved. Pink Gold Edition.</p>
-                <div class="flex items-center space-x-4 text-sm text-pink-300/40">
-                    <i class="fa-brands fa-cc-visa"></i>
-                    <i class="fa-brands fa-cc-mastercard"></i>
-                    <i class="fa-solid fa-building-columns"></i>
-                    <i class="fa-solid fa-qrcode"></i>
+            <!-- Bottom Copyright & Badges -->
+            <div class="pt-8 text-center flex flex-col sm:flex-row justify-between items-center gap-4">
+                <p class="footer-copyright" style="color: #FFF1E6 !important; font-size: 0.875rem !important; font-weight: 500 !important;">&copy; {{ date('Y') }} Parfum IDF. All rights reserved. Haute Parfumerie &amp; Rose Luxury Edition.</p>
+                <div class="flex items-center space-x-5 text-base" style="color: #E7C873;">
+                    <i class="fa-solid fa-qrcode" title="QRIS"></i>
+                    <i class="fa-solid fa-wallet" title="GoPay & ShopeePay"></i>
+                    <i class="fa-solid fa-building-columns" title="Virtual Account"></i>
+                    <i class="fa-solid fa-store" title="Alfamart & Indomaret"></i>
                 </div>
             </div>
         </div>
     </footer>
+
+    <!-- Floating WhatsApp Fast Contact -->
+    <aside aria-label="Kontak Cepat WhatsApp" class="fixed bottom-6 right-6 z-40">
+        <a href="{{ config('store.whatsapp_url') }}" 
+           target="_blank" 
+           rel="noopener noreferrer" 
+           aria-label="Hubungi WhatsApp Parfum IDF"
+           class="floating-wa-btn flex items-center gap-3 pl-3.5 pr-4 py-2.5 rounded-full shadow-2xl">
+            <span class="relative flex h-3 w-3">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
+            </span>
+            <div class="w-7 h-7 rounded-full flex items-center justify-center text-base" style="background: rgba(255, 255, 255, 0.25);">
+                <i class="fa-brands fa-whatsapp text-white"></i>
+            </div>
+            <div class="text-left leading-tight hidden sm:block">
+                <span class="text-[9px] uppercase font-bold tracking-wider block" style="color: #D1FAE5;">Boutique WhatsApp</span>
+                <span class="text-xs font-bold text-white block">Tanya Parfum IDF</span>
+            </div>
+        </a>
+    </aside>
 </body>
 </html>

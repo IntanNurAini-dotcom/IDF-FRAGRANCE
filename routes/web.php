@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 // Public Customer Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/produk', [CatalogController::class, 'index'])->name('catalog.produk');
 Route::get('/produk/{slug}', [CatalogController::class, 'show'])->name('catalog.show');
 
 // Customer Authenticated Routes
@@ -34,9 +35,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/pesanan', [CustomerOrderController::class, 'index'])->name('orders.index');
     Route::get('/pesanan/{order}', [CustomerOrderController::class, 'show'])->name('orders.show');
     Route::get('/pesanan/{order}/pembayaran', [CustomerOrderController::class, 'payment'])->name('orders.payment');
+    Route::post('/pesanan/{order}/charge', [CustomerOrderController::class, 'charge'])->name('orders.charge');
+    Route::post('/pesanan/{order}/batalkan', [CustomerOrderController::class, 'cancel'])->name('orders.cancel');
     Route::get('/pesanan/{order}/check-status', [CustomerOrderController::class, 'checkStatus'])->name('orders.check_status');
-    Route::post('/pesanan/{order}/update-method', [CustomerOrderController::class, 'updatePaymentMethod'])->name('orders.update_payment_method');
-    Route::post('/pesanan/{order}/bukti-bayar', [CustomerOrderController::class, 'uploadPaymentProof'])->name('orders.upload_proof');
+    Route::match(['GET', 'POST'], '/pesanan/{order}/sinkron-pembayaran', [CustomerOrderController::class, 'syncPayment'])->name('orders.sync_payment');
 
     // Profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

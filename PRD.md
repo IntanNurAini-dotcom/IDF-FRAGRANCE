@@ -57,8 +57,8 @@
 2. **Katalog & Filter**: pencarian nama/aroma, filter kategori dan rentang harga, urutkan (terbaru, termurah, termahal), pagination.
 3. **Detail Produk**: foto, ukuran, harga, stok, piramida aroma (top/middle/base), tombol tambah keranjang, tombol tanya via WhatsApp.
 4. **Keranjang**: ubah jumlah, hapus item, ringkasan subtotal.
-5. **Checkout & Pembayaran**: alamat pengiriman, pilihan kurir dan ongkir, pilihan metode bayar (Midtrans atau transfer manual).
-6. **Pesanan Saya**: riwayat dan status pesanan, upload bukti pembayaran, tombol bayar untuk pesanan yang belum dibayar.
+5. **Checkout & Pembayaran**: alamat pengiriman, pilihan kurir dan ongkir, serta pemilihan metode pembayaran langsung di halaman checkout melalui Midtrans Core API (QRIS, GoPay, ShopeePay, Virtual Account BCA/BNI/BRI/Mandiri/Permata, Alfamart, Indomaret). Setelah submit "Bayar Sekarang", pembeli langsung melihat detail pembayaran (QR, nomor VA, atau kode kasir) di halaman milik website sendiri.
+6. **Pesanan Saya**: riwayat dan status pesanan, tombol "Lihat Detail Pembayaran" (atau pemilih metode bagi pesanan lama tanpa data pembayaran), tombol "Batalkan Pesanan" sebelum lunas, sinkronisasi status otomatis, dan pelacakan nomor resi.
 
 ---
 
@@ -66,7 +66,7 @@
 1. **Dashboard**: total pendapatan, pesanan pending, total produk, total pelanggan, stok menipis.
 2. **Kategori**: CRUD beserta gambar.
 3. **Produk**: CRUD lengkap (harga, stok, notes aroma, upload foto, status aktif/unggulan).
-4. **Pesanan**: filter status, verifikasi bukti transfer, ubah status, input nomor resi, tampilkan metode dan status pembayaran.
+4. **Pesanan**: filter status pesanan & pembayaran, ubah status pesanan (hanya dapat diproses jika payment_status = paid), input nomor resi, tampilkan metode dan rincian transaksi otomatis dari Midtrans.
 
 ---
 
@@ -111,13 +111,15 @@
 
 ---
 
-## 11. Pembayaran (Midtrans Snap, sandbox)
+## 11. Pembayaran (Midtrans Core API, sandbox)
 - `.env`: `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION=false`
-- `App\Services\MidtransService` membuat Snap token dari order (`order_number` sebagai order_id, `grand_total` sebagai gross_amount, ongkir sebagai item tersendiri).
-- Metode: QRIS, Virtual Account (BCA, BNI, BRI, Mandiri, Permata), e-wallet, kartu, gerai. Transfer manual tetap tersedia.
-- Webhook: `POST /api/midtrans/notification` dengan verifikasi `signature_key`, idempotent. settlement/capture menjadi paid, expire/cancel/deny menjadi cancelled dan stok dikembalikan.
-- Halaman detail pembayaran: nomor VA, QR, hitung mundur, status otomatis.
-- Gunakan nama kolom sesuai skema di bagian 4 (`order_number`, `grand_total`, `payment_status`, `order_status`).
+- `App\Services\MidtransService` memanggil Midtrans Core API (`POST /v2/charge` di sandbox/production) menggunakan Basic Auth `MIDTRANS_SERVER_KEY` dari order (`order_number` sebagai order_id, `grand_total` sebagai gross_amount, ongkir sebagai item tersendiri). Tidak lagi menggunakan Snap atau popup eksternal.
+- Metode resmi (whitelist di checkout): QRIS, GoPay, ShopeePay, Virtual Account (BCA, BNI, BRI, Mandiri echannel, Permata), dan gerai retail (Alfamart, Indomaret).
+- Webhook: `POST /api/midtrans/notification` dengan verifikasi `signature_key`, idempotent. settlement/capture menjadi paid, expire/cancel/deny menjadi cancelled dan stok dikembalikan otomatis.
+- Sinkronisasi Aktif: Endpoint `POST /pesanan/{order}/sinkron-pembayaran` untuk polling otomatis tiap 5 detik di halaman pembayaran dan auto-sync saat membuka halaman Pesanan Saya / Detail Pesanan.
+- Pembatalan: Pembeli dapat membatalkan pesanan yang belum lunas lewat `POST /pesanan/{order}/batalkan` (stok dikembalikan satu kali dalam DB transaction dan mencoba cancel ke Midtrans Core API).
+- Halaman detail pembayaran: tampilan langsung sesuai metode yang dipilih (nomor VA / kode perusahaan & kode pembayaran Mandiri, gambar QR, tautan deeplink GoPay/ShopeePay, kode bayar gerai kasir), hitung mundur 24 jam, dan status otomatis real-time.
+- Gunakan nama kolom sesuai skema di bagian 4 (`order_number`, `grand_total`, `payment_status`, `order_status`) serta kolom detail pembayaran yang ada (`payment_type`, `payment_bank`, `va_number`, `payment_qr_url`, `payment_deeplink_url`, `payment_code`, `payment_expired_at`, `paid_at`). Kolom `payment_proof` dan `snap_token` dibiarkan pada skema database namun tidak lagi digunakan.
 
 ---
 

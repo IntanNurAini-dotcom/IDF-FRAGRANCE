@@ -46,16 +46,24 @@ class AdminOrderController extends Controller
     {
         $request->validate([
             'order_status' => 'required|in:pending,processing,shipped,completed,cancelled',
-            'payment_status' => 'required|in:unpaid,paid,expired,refunded',
             'tracking_number' => 'nullable|string|max:100',
         ]);
 
+        // Aturan: pesanan baru boleh diproses jika payment_status = paid
+        if (in_array($request->order_status, ['processing', 'shipped', 'completed']) && !$order->isPaid()) {
+            return back()->with('error', 'Pesanan belum dapat diproses karena status pembayaran belum lunas (paid) via Midtrans.');
+        }
+
+        // Restock jika pesanan dibatalkan oleh admin dan sebelumnya belum batal/expired
+        if ($request->order_status === 'cancelled' && $order->order_status !== 'cancelled' && $order->payment_status !== 'expired') {
+            app(\App\Services\MidtransService::class)->restoreStock($order);
+        }
+
         $order->update([
             'order_status' => $request->order_status,
-            'payment_status' => $request->payment_status,
             'tracking_number' => $request->tracking_number,
         ]);
 
-        return back()->with('success', 'Status pesanan dan pembayaran berhasil diperbarui.');
+        return back()->with('success', 'Status pesanan dan nomor resi berhasil diperbarui.');
     }
 }

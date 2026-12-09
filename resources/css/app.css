@@ -1,3 +1,180 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+    /* Centralized Design Tokens (WCAG AA Compliant) */
+    --brand-plum: #2B1224;          /* Main primary text & dark surfaces */
+    --brand-plum-deep: #4A1D3A;     /* Dark gradient stop */
+    --brand-plum-dark: #1F0B19;     /* Deepest footer & hero stop */
+    --brand-secondary: #5A3A47;     /* Secondary text (contrast > 7:1) */
+    --brand-muted: #785161;         /* Muted caption text (contrast > 4.5:1) */
+    --brand-cream: #FFF8F4;         /* Page background cream */
+    --brand-cream-text: #FFF1E6;    /* Text on dark plum (contrast > 13:1) */
+    --brand-blush: #FFE9F0;         /* Soft blush page background tint */
+    --brand-border: #F0CFD9;        /* Card & section divider borders */
+    --brand-rose: #B0455F;          /* Rose gold text accent (contrast >= 4.5:1) */
+    --brand-rose-deco: #D4748B;     /* Decorative rose accent */
+    --brand-gold: #8A6200;          /* Dark gold text on light bg (contrast >= 5.5:1) */
+    --brand-gold-light: #E7C873;    /* Light gold text on dark bg (contrast >= 9.8:1) */
+    --brand-btn-start: #C2185B;     /* Primary button gradient start */
+    --brand-btn-end: #8E2457;       /* Primary button gradient end */
+    --brand-btn-hover-start: #A2134B;
+    --brand-btn-hover-end: #731A45;
+}
+
+@layer base {
+    body {
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: linear-gradient(180deg, #FFF0F5 0%, #FEDCE7 25%, #FFF2F6 55%, #FEDCE7 85%, #FFF0F5 100%);
+        background-attachment: fixed;
+        color: #2B1224;
+        font-size: 1rem;
+        line-height: 1.6;
+        min-height: 100vh;
+    }
+
+    h1, h2, h3, h4, .font-serif-luxury {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: #2B1224;
+        letter-spacing: -0.01em;
+    }
+
+    p {
+        color: #5A3A47;
+    }
+}
+
+/* Luxury Global Components */
+.card-luxury {
+    background: #FFFFFF;
+    border: 1px solid #F0CFD9;
+    border-radius: 1.25rem;
+    box-shadow: 0 10px 30px rgba(43, 18, 36, 0.05);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.card-luxury:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px rgba(43, 18, 36, 0.1);
+    border-color: #D4748B;
+}
+
+.btn-pink-gold, .btn-primary {
+    background: linear-gradient(135deg, #C2185B 0%, #8E2457 100%) !important;
+    color: #FFFFFF !important;
+    font-weight: 600;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 4px 14px rgba(142, 36, 87, 0.35);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-pink-gold:hover, .btn-primary:hover {
+    background: linear-gradient(135deg, #A2134B 0%, #731A45 100%) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(142, 36, 87, 0.5);
+    color: #FFFFFF !important;
+}
+
+.btn-pink-gold:focus-visible, .btn-primary:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9), 0 0 0 5px #8E2457 !important;
+}
+
+.btn-secondary-luxury {
+    background: #FFFFFF !important;
+    color: #2B1224 !important;
+    border: 1.5px solid #F0CFD9 !important;
+    font-weight: 600;
+    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-secondary-luxury:hover {
+    background: #FFE9F0 !important;
+    border-color: #B0455F !important;
+    color: #B0455F !important;
+    transform: translateY(-2px);
+}
+
+.eyebrow-label {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: #B0455F;
+    display: block;
+}
+
+.luxury-divider {
+    width: 3.5rem;
+    height: 3px;
+    background: linear-gradient(90deg, #B0455F 0%, #8A6200 100%);
+    margin: 0.85rem auto 0;
+    border-radius: 9999px;
+}
+
+.luxury-divider-left {
+    margin-left: 0;
+    margin-right: auto;
+}
+
+/* Navbar Links with Smooth Gold Underline on Hover */
+.nav-link-luxury {
+    position: relative;
+    color: #2B1224;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    transition: color 0.25s ease;
+    text-decoration: none;
+    padding-bottom: 0.35rem;
+}
+
+.nav-link-luxury::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, #B0455F 0%, #8A6200 100%);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-link-luxury:hover {
+    color: #B0455F;
+}
+
+.nav-link-luxury:hover::after, .nav-link-luxury.active::after {
+    transform: scaleX(1);
+    transform-origin: left;
+}
+
+.nav-link-luxury.active {
+    color: #B0455F;
+    font-weight: 700;
+}
+
+/* Animations Respecting prefers-reduced-motion */
+@keyframes luxuryFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .animate-fade-in {
+        animation: luxuryFadeIn 0.5s ease-out forwards;
+    }
+}

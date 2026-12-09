@@ -19,13 +19,20 @@
             
             <!-- Midtrans Payment Info Details Card -->
             <div class="bg-white p-6 rounded-2xl border border-pink-100 shadow-sm space-y-4 text-xs">
-                <h3 class="font-serif-luxury font-bold text-lg text-pink-950 pb-2 border-b border-pink-100 flex items-center justify-between">
-                    <span>Informasi Pembayaran Midtrans</span>
-                    <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase
-                        {{ $order->isPaid() ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
-                        {{ $order->isPaid() ? 'LUNAS' : strtoupper($order->payment_status) }}
+                <div class="pb-3 border-b border-pink-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <div>
+                        <h3 class="font-serif-luxury font-bold text-lg text-pink-950">Informasi Pembayaran Midtrans</h3>
+                        <p class="text-[11px] text-gray-500">Rincian gateway pembayaran, nomor VA, status transaksi, dan waktu bayar.</p>
+                    </div>
+                    <span class="px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider
+                        @switch($order->payment_status)
+                            @case('paid') bg-emerald-100 text-emerald-800 border border-emerald-300 @break
+                            @case('expired') bg-rose-100 text-rose-800 border border-rose-300 @break
+                            @default bg-amber-100 text-amber-800 border border-amber-300
+                        @endswitch">
+                        {{ $order->payment_status === 'paid' ? 'LUNAS (PAID)' : strtoupper($order->payment_status) }}
                     </span>
-                </h3>
+                </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -33,29 +40,48 @@
                         <strong class="text-gray-900 text-sm block">{{ $order->formatted_payment_type }}</strong>
                     </div>
 
+                    <div>
+                        <span class="text-gray-400 block">Tipe Pembayaran (payment_type):</span>
+                        <span class="inline-block font-mono text-xs bg-gray-100 text-gray-800 px-2 py-0.5 rounded border border-gray-200 mt-0.5">
+                            {{ $order->payment_type ?? 'belum_ditentukan' }}
+                        </span>
+                    </div>
+
+                    <div>
+                        <span class="text-gray-400 block">Bank / Saluran Pembayaran:</span>
+                        <strong class="text-pink-950 font-bold text-xs uppercase block">
+                            {{ $order->payment_bank ? strtoupper($order->payment_bank) : '-' }}
+                        </strong>
+                    </div>
+
                     @if($order->va_number)
                         <div>
-                            <span class="text-gray-400 block">Nomor Virtual Account:</span>
-                            <strong class="font-mono text-amber-900 text-sm block">{{ $order->va_number }}</strong>
+                            <span class="text-gray-400 block">Nomor Virtual Account (VA):</span>
+                            <strong class="font-mono text-amber-900 text-sm block font-bold">{{ $order->va_number }}</strong>
                         </div>
                     @elseif($order->payment_code)
                         <div>
-                            <span class="text-gray-400 block">Kode Kasir (Gerai):</span>
-                            <strong class="font-mono text-rose-900 text-sm block">{{ $order->payment_code }}</strong>
+                            <span class="text-gray-400 block">Kode Kasir (Gerai / Retail):</span>
+                            <strong class="font-mono text-rose-900 text-sm block font-bold">{{ $order->payment_code }}</strong>
                         </div>
                     @endif
 
-                    @if($order->paid_at)
-                        <div>
-                            <span class="text-gray-400 block">Waktu Lunas (Paid At):</span>
-                            <strong class="text-emerald-700 text-xs block">{{ $order->paid_at->format('d M Y, H:i:s') }}</strong>
-                        </div>
-                    @endif
+                    <div>
+                        <span class="text-gray-400 block">Waktu Bayar (paid_at):</span>
+                        @if($order->paid_at)
+                            <strong class="text-emerald-700 text-xs block font-bold">
+                                <i class="fa-solid fa-circle-check mr-1 text-emerald-600"></i>
+                                {{ $order->paid_at->format('d F Y, H:i:s') }} WIB
+                            </strong>
+                        @else
+                            <span class="text-gray-500 text-xs italic block">Belum ada catatan waktu bayar</span>
+                        @endif
+                    </div>
 
                     @if($order->payment_expired_at)
                         <div>
                             <span class="text-gray-400 block">Batas Waktu Pembayaran:</span>
-                            <strong class="text-gray-800 text-xs block">{{ $order->payment_expired_at->format('d M Y, H:i:s') }}</strong>
+                            <strong class="text-gray-800 text-xs block">{{ $order->payment_expired_at->format('d F Y, H:i:s') }} WIB</strong>
                         </div>
                     @endif
                 </div>
@@ -133,28 +159,54 @@
             </div>
         </div>
 
-        <!-- Right Col: Update Status Form & Payment Proof Preview -->
+        <!-- Right Col: Update Status Form -->
         <div class="space-y-6">
             
-            <!-- Payment Proof Card (If manual transfer) -->
-            @if($order->payment_proof)
-                <div class="bg-white p-6 rounded-2xl border border-pink-100 shadow-sm space-y-4">
-                    <h3 class="font-serif-luxury font-bold text-lg text-pink-950 pb-2 border-b border-pink-100">
-                        Bukti Transfer Manual
-                    </h3>
-                    <div class="space-y-3">
-                        <img src="{{ $order->payment_proof_url }}" alt="Bukti Pembayaran" class="w-full h-56 object-cover rounded-xl border">
-                        <a href="{{ $order->payment_proof_url }}" target="_blank" class="block w-full py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs text-center rounded-xl">
-                            <i class="fa-solid fa-up-right-from-square mr-1"></i> Buka Gambar Ukuran Penuh
-                        </a>
-                    </div>
-                </div>
-            @endif
+            <!-- Midtrans Payment Status Summary Box -->
+            <div class="bg-white p-6 rounded-2xl border border-pink-100 shadow-sm space-y-3 text-xs">
+                <h3 class="font-serif-luxury font-bold text-lg text-pink-950 pb-2 border-b border-pink-100">
+                    Status Gateway Pembayaran
+                </h3>
 
-            <!-- Update Order & Payment Status Form -->
+                <div class="flex justify-between items-center py-1">
+                    <span class="text-gray-500 font-medium">Status Midtrans:</span>
+                    <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider
+                        @switch($order->payment_status)
+                            @case('paid') bg-emerald-100 text-emerald-800 border border-emerald-300 @break
+                            @case('expired') bg-rose-100 text-rose-800 border border-rose-300 @break
+                            @default bg-amber-100 text-amber-800 border border-amber-300
+                        @endswitch">
+                        {{ $order->payment_status === 'paid' ? 'LUNAS (PAID)' : strtoupper($order->payment_status) }}
+                    </span>
+                </div>
+
+                @if($order->isPaid())
+                    <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 p-3 rounded-xl space-y-1">
+                        <div class="flex items-center gap-1.5 font-bold">
+                            <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                            <span>Pembayaran Lunas</span>
+                        </div>
+                        <p class="text-[11px] leading-relaxed">
+                            Pesanan ini telah terverifikasi lunas oleh Midtrans dan siap untuk diproses atau dikirim ke pembeli.
+                        </p>
+                    </div>
+                @else
+                    <div class="bg-amber-50 border border-amber-200 text-[#8A6200] p-3 rounded-xl space-y-1">
+                        <div class="flex items-center gap-1.5 font-bold">
+                            <i class="fa-solid fa-circle-info text-amber-600"></i>
+                            <span>Menunggu Konfirmasi Midtrans</span>
+                        </div>
+                        <p class="text-[11px] leading-relaxed">
+                            Status pembayaran dikelola otomatis oleh Midtrans. Pesanan hanya dapat diproses (Processing/Shipped) setelah status pembayaran lunas.
+                        </p>
+                    </div>
+                @endif
+            </div>
+
+            <!-- Update Order Status Form -->
             <div class="bg-white p-6 rounded-2xl border border-pink-100 shadow-sm space-y-4">
                 <h3 class="font-serif-luxury font-bold text-lg text-pink-950 pb-2 border-b border-pink-100">
-                    Update Status & Resi
+                    Kelola Status Pesanan &amp; Resi
                 </h3>
 
                 <form action="{{ route('admin.orders.update_status', $order->id) }}" method="POST" class="space-y-4 text-xs">
@@ -162,24 +214,19 @@
                     @method('PATCH')
 
                     <div>
-                        <label class="block font-bold text-gray-700 uppercase tracking-wider mb-1">Status Pembayaran</label>
-                        <select name="payment_status" class="w-full text-xs rounded-xl border-pink-200 focus:border-pink-500 p-2.5">
-                            <option value="unpaid" {{ $order->payment_status === 'unpaid' ? 'selected' : '' }}>UNPAID (Belum Lunas)</option>
-                            <option value="paid" {{ $order->payment_status === 'paid' ? 'selected' : '' }}>PAID (Lunas)</option>
-                            <option value="expired" {{ $order->payment_status === 'expired' ? 'selected' : '' }}>EXPIRED (Kadaluwarsa / Dibatalkan)</option>
-                            <option value="refunded" {{ $order->payment_status === 'refunded' ? 'selected' : '' }}>REFUNDED (Dikembalikan)</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block font-bold text-gray-700 uppercase tracking-wider mb-1">Status Pesanan</label>
+                        <label class="block font-bold text-gray-700 uppercase tracking-wider mb-1">Status Alur Pesanan</label>
                         <select name="order_status" class="w-full text-xs rounded-xl border-pink-200 focus:border-pink-500 p-2.5">
-                            <option value="pending" {{ $order->order_status === 'pending' ? 'selected' : '' }}>Pending (Menunggu)</option>
-                            <option value="processing" {{ $order->order_status === 'processing' ? 'selected' : '' }}>Processing (Dikemas)</option>
-                            <option value="shipped" {{ $order->order_status === 'shipped' ? 'selected' : '' }}>Shipped (Dikirim)</option>
-                            <option value="completed" {{ $order->order_status === 'completed' ? 'selected' : '' }}>Completed (Selesai)</option>
-                            <option value="cancelled" {{ $order->order_status === 'cancelled' ? 'selected' : '' }}>Cancelled (Dibatalkan)</option>
+                            <option value="pending" {{ $order->order_status === 'pending' ? 'selected' : '' }}>Pending (Menunggu Pembayaran)</option>
+                            <option value="processing" {{ $order->order_status === 'processing' ? 'selected' : '' }} {{ !$order->isPaid() ? 'disabled' : '' }}>Processing (Sedang Dikemas) {{ !$order->isPaid() ? '- Wajib Lunas' : '' }}</option>
+                            <option value="shipped" {{ $order->order_status === 'shipped' ? 'selected' : '' }} {{ !$order->isPaid() ? 'disabled' : '' }}>Shipped (Dalam Pengiriman) {{ !$order->isPaid() ? '- Wajib Lunas' : '' }}</option>
+                            <option value="completed" {{ $order->order_status === 'completed' ? 'selected' : '' }} {{ !$order->isPaid() ? 'disabled' : '' }}>Completed (Pesanan Selesai) {{ !$order->isPaid() ? '- Wajib Lunas' : '' }}</option>
+                            <option value="cancelled" {{ $order->order_status === 'cancelled' ? 'selected' : '' }}>Cancelled (Batalkan Pesanan &amp; Kembalikan Stok)</option>
                         </select>
+                        @if(!$order->isPaid())
+                            <span class="text-[10px] text-amber-800 font-semibold block mt-1">
+                                * Pilihan processing/shipped/completed hanya aktif jika pembayaran sudah lunas (PAID).
+                            </span>
+                        @endif
                     </div>
 
                     <div>
@@ -189,10 +236,11 @@
                     </div>
 
                     <button type="submit" class="w-full py-3 rounded-full btn-pink-gold font-bold text-xs shadow-md">
-                        Simpan Perubahan Status
+                        Simpan Perubahan Pesanan
                     </button>
                 </form>
             </div>
+        </div>
         </div>
     </div>
 </div>

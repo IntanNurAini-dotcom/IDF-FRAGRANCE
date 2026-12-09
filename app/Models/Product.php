@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Product extends Model
@@ -50,6 +52,11 @@ class Product extends Model
         return $this->belongsTo(Category::class);
     }
 
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
     public function getFormattedPriceAttribute(): string
     {
         return 'Rp ' . number_format($this->price, 0, ',', '.');
@@ -62,17 +69,23 @@ class Product extends Model
             return $this->image;
         }
 
-        // 2. If uploaded path in storage exists (e.g. storage/app/public/products/...)
-        if (!empty($this->image) && file_exists(storage_path('app/public/' . $this->image))) {
-            return asset('storage/' . $this->image);
+        // 2. If uploaded path in public storage disk
+        if (!empty($this->image)) {
+            if (Storage::disk('public')->exists($this->image)) {
+                return asset('storage/' . $this->image);
+            }
+            if (file_exists(storage_path('app/public/' . $this->image))) {
+                return asset('storage/' . $this->image);
+            }
+            if (file_exists(public_path($this->image))) {
+                return asset($this->image);
+            }
+            if (str_starts_with($this->image, 'products/')) {
+                return asset('storage/' . $this->image);
+            }
         }
 
-        // 3. Direct public path check (e.g. public/products/{slug}.jpg)
-        if (!empty($this->image) && file_exists(public_path($this->image))) {
-            return asset($this->image);
-        }
-
-        // 4. Conventional slug check in storage: storage/app/public/products/{slug}.*
+        // 3. Conventional slug check in storage: storage/app/public/products/{slug}.*
         $extensions = ['jpg', 'jpeg', 'png', 'webp', 'svg'];
         foreach ($extensions as $ext) {
             if (file_exists(storage_path("app/public/products/{$this->slug}.{$ext}"))) {
@@ -80,14 +93,14 @@ class Product extends Model
             }
         }
 
-        // 5. Conventional slug check in public: public/images/products/{slug}.*
+        // 4. Conventional slug check in public: public/images/products/{slug}.*
         foreach ($extensions as $ext) {
             if (file_exists(public_path("images/products/{$this->slug}.{$ext}"))) {
                 return asset("images/products/{$this->slug}.{$ext}");
             }
         }
 
-        // 6. Elegant Pink Gold SVG Placeholder fallback
+        // 5. Elegant Pink Gold SVG Placeholder fallback
         return asset('images/placeholders/product-placeholder.svg');
     }
 }
