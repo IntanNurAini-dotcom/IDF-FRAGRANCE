@@ -162,6 +162,7 @@
             transition: color 0.25s ease;
             text-decoration: none;
             padding-bottom: 0.35rem;
+            white-space: nowrap;
         }
         .nav-link-luxury::after {
             content: '';
@@ -308,9 +309,20 @@
                 transform: translateY(0);
             }
         }
+        @keyframes heroFloat {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-12px);
+            }
+        }
         @media (prefers-reduced-motion: no-preference) {
             .animate-fade-in {
                 animation: luxuryFadeIn 0.5s ease-out forwards;
+            }
+            .hero-float {
+                animation: heroFloat 5.5s ease-in-out infinite;
             }
         }
     </style>
@@ -325,25 +337,26 @@
         </span>
     </div>
 
-    <!-- Navigation Header -->
-    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#F0CFD9] shadow-xs">
+    <!-- Navigation Header (Cute Pastel Pink & Champagne Gold Gradient matching Hero) -->
+    <header class="sticky top-0 z-50 backdrop-blur-md border-b-2 border-[#E7C873]/55 shadow-[0_6px_24px_rgba(142,36,87,0.12)]"
+            style="background: linear-gradient(90deg, rgba(255, 224, 236, 0.96) 0%, rgba(255, 244, 248, 0.96) 50%, rgba(255, 220, 235, 0.96) 100%);">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20">
                 
                 <!-- Logo Brand -->
                 <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-                    <div class="w-11 h-11 rounded-full flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-300"
+                    <div class="w-11 h-11 rounded-full flex items-center justify-center shadow-md ring-2 ring-[#E7C873]/60 group-hover:scale-105 transition-transform duration-300"
                          style="background: linear-gradient(135deg, #C2185B 0%, #8E2457 100%);">
                         <i class="fa-solid fa-spray-can text-white text-lg"></i>
                     </div>
                     <div>
-                        <span class="font-serif-luxury font-bold text-2xl tracking-wider text-[#2B1224] block leading-none">PARFUM <span class="text-[#B0455F]">IDF</span></span>
-                        <span class="text-[11px] tracking-[0.25em] text-[#8A6200] font-bold uppercase block mt-1">Haute Parfumerie</span>
+                        <span class="font-serif-luxury font-bold text-2xl tracking-wider text-[#2B1224] block leading-none">PARFUM <span class="text-[#9C284B]">IDF</span></span>
+                        <span class="text-[11px] tracking-[0.25em] text-[#7A5600] font-bold uppercase block mt-1">Haute Parfumerie</span>
                     </div>
                 </a>
 
                 <!-- Desktop Navigation Links with Gold Line Animation -->
-                <nav class="hidden md:flex items-center space-x-8 font-medium text-sm">
+                <nav class="hidden md:flex items-center gap-7 font-medium text-sm" style="gap: 1.75rem;">
                     <a href="{{ route('home') }}" class="nav-link-luxury {{ request()->routeIs('home') ? 'active' : '' }}">
                         Beranda
                     </a>
@@ -355,7 +368,7 @@
                             Pesanan Saya
                         </a>
                         @if(Auth::user()->isAdmin())
-                            <a href="{{ route('admin.dashboard') }}" class="px-3.5 py-1.5 rounded-full bg-amber-50 text-[#8A6200] border border-amber-300 text-xs font-bold hover:bg-amber-100 transition-all flex items-center gap-1.5 shadow-2xs">
+                            <a href="{{ route('admin.dashboard') }}" class="px-3.5 py-1.5 rounded-full bg-white/85 text-[#7A5600] border border-[#E7C873] text-xs font-bold hover:bg-white transition-all flex items-center gap-1.5 shadow-2xs">
                                 <i class="fa-solid fa-crown text-[#8A6200]"></i> Admin Panel
                             </a>
                         @endif
@@ -363,12 +376,12 @@
                 </nav>
 
                 <!-- Action Icons & Account -->
-                <div class="flex items-center space-x-5">
+                <div class="flex items-center space-x-3.5 sm:space-x-4">
                     <!-- Search Bar Shortcut -->
                     <form action="{{ route('catalog.index') }}" method="GET" class="hidden sm:flex items-center relative">
                         <input type="text" name="q" placeholder="Cari parfum, notes..." value="{{ request('q') }}"
-                            class="w-48 focus:w-64 transition-all duration-300 pl-9 pr-4 py-2 text-xs rounded-full border border-[#F0CFD9] bg-[#FFF8F4] text-[#2B1224] placeholder-[#5A3A47] focus:bg-white focus:border-[#B0455F] focus:ring-0">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 text-[#B0455F] text-xs"></i>
+                            class="w-48 focus:w-64 transition-all duration-300 pl-9 pr-4 py-2 text-xs rounded-full border border-[#E6B8C8] bg-white/90 text-[#2B1224] placeholder-[#5A3A47] focus:bg-white focus:border-[#9C284B] focus:ring-0 shadow-2xs">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 text-[#9C284B] text-xs"></i>
                     </form>
 
                     <!-- Cart Icon -->
@@ -376,25 +389,25 @@
                         @php
                             $cartCount = \App\Models\Cart::where('user_id', Auth::id())->sum('quantity');
                         @endphp
-                        <a href="{{ route('cart.index') }}" class="relative p-2 text-[#2B1224] hover:text-[#B0455F] transition-colors" title="Keranjang Belanja">
-                            <i class="fa-solid fa-bag-shopping text-xl"></i>
+                        <a href="{{ route('cart.index') }}" class="relative w-10 h-10 rounded-full bg-white/85 hover:bg-white border border-[#E6B8C8] flex items-center justify-center text-[#2B1224] hover:text-[#9C284B] transition-all shadow-2xs" title="Keranjang Belanja" aria-label="Keranjang Belanja">
+                            <i class="fa-solid fa-bag-shopping text-lg"></i>
                             @if($cartCount > 0)
-                                <span class="absolute -top-1 -right-1 bg-[#C2185B] text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
+                                <span class="absolute -top-1.5 -right-1.5 bg-[#C2185B] text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
                                     {{ $cartCount }}
                                 </span>
                             @endif
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="relative p-2 text-[#2B1224] hover:text-[#B0455F] transition-colors" title="Keranjang Belanja">
-                            <i class="fa-solid fa-bag-shopping text-xl"></i>
+                        <a href="{{ route('login') }}" class="relative w-10 h-10 rounded-full bg-white/85 hover:bg-white border border-[#E6B8C8] flex items-center justify-center text-[#2B1224] hover:text-[#9C284B] transition-all shadow-2xs" title="Keranjang Belanja" aria-label="Keranjang Belanja">
+                            <i class="fa-solid fa-bag-shopping text-lg"></i>
                         </a>
                     @endauth
 
                     <!-- User Profile / Auth Dropdown -->
                     @auth
                         <div x-data="{ open: false }" class="relative">
-                            <button @click="open = !open" class="flex items-center gap-2 text-sm font-semibold text-[#2B1224] hover:text-[#B0455F] focus:outline-none">
-                                <div class="w-8 h-8 rounded-full bg-[#FFE9F0] border border-[#F0CFD9] text-[#B0455F] flex items-center justify-center font-bold text-xs">
+                            <button @click="open = !open" class="flex items-center gap-2 text-sm font-semibold text-[#2B1224] hover:text-[#9C284B] bg-white/85 hover:bg-white border border-[#E6B8C8] rounded-full pl-1.5 pr-3 py-1 transition-all shadow-2xs focus:outline-none">
+                                <div class="w-7 h-7 rounded-full bg-gradient-to-br from-[#FFE9F0] to-[#F8C6D8] border border-[#E6B8C8] text-[#9C284B] flex items-center justify-center font-bold text-xs">
                                     {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
                                 </div>
                                 <span class="hidden lg:inline text-xs font-bold text-[#2B1224]">{{ Auth::user()->name }}</span>
@@ -425,7 +438,7 @@
                         </div>
                     @else
                         <div class="flex items-center gap-2">
-                            <a href="{{ route('login') }}" class="text-xs font-bold text-[#2B1224] hover:text-[#B0455F] px-3 py-2 transition-colors">Masuk</a>
+                            <a href="{{ route('login') }}" class="text-xs font-bold text-[#2B1224] hover:text-[#9C284B] px-3 py-2 transition-colors">Masuk</a>
                             <a href="{{ route('register') }}" class="text-xs font-bold btn-pink-gold px-5 py-2 rounded-full">Daftar</a>
                         </div>
                     @endauth
@@ -434,26 +447,28 @@
         </div>
     </header>
 
-    <!-- Flash Notifications -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-        @if(session('success'))
-            <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl p-4 flex items-center justify-between shadow-sm">
-                <div class="flex items-center gap-3">
-                    <i class="fa-solid fa-circle-check text-emerald-500 text-lg"></i>
-                    <span>{{ session('success') }}</span>
+    <!-- Flash Notifications (Rendered only when present so Hero sits flush under Header) -->
+    @if(session('success') || session('error'))
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 w-full space-y-2">
+            @if(session('success'))
+                <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl p-4 flex items-center justify-between shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-circle-check text-emerald-500 text-lg"></i>
+                        <span>{{ session('success') }}</span>
+                    </div>
                 </div>
-            </div>
-        @endif
+            @endif
 
-        @if(session('error'))
-            <div class="bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl p-4 flex items-center justify-between shadow-sm">
-                <div class="flex items-center gap-3">
-                    <i class="fa-solid fa-circle-exclamation text-rose-500 text-lg"></i>
-                    <span>{{ session('error') }}</span>
+            @if(session('error'))
+                <div class="bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl p-4 flex items-center justify-between shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-circle-exclamation text-rose-500 text-lg"></i>
+                        <span>{{ session('error') }}</span>
+                    </div>
                 </div>
-            </div>
-        @endif
-    </div>
+            @endif
+        </div>
+    @endif
 
     <!-- Main Content Area -->
     <main class="flex-grow">

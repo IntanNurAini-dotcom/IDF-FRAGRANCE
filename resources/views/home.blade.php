@@ -1,94 +1,442 @@
 @extends('layouts.app')
 
 @section('content')
-<!-- Hero Section Pink Gold Luxury (Soft Blush Pink Gradient with High Contrast Dark Plum Text) -->
-<section class="relative overflow-hidden py-16 lg:py-24" style="background: linear-gradient(135deg, #FFDEEB 0%, #FED2E2 45%, #FFEAF2 100%);">
-    <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#B0455F_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
-    
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            
-            <!-- Left Text Content -->
-            <div class="space-y-6 text-center lg:text-left">
-                <!-- Tagline Eyebrow Badge (Plum with Light Gold Accent: Contrast 9.8:1) -->
-                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full shadow-xs"
-                     style="background: #2B1224; border: 1px solid rgba(231, 200, 115, 0.45); color: #E7C873;">
-                    <span class="w-2 h-2 rounded-full bg-[#E7C873] animate-pulse"></span>
-                    <span class="text-xs font-bold tracking-widest uppercase">{{ config('store.tagline') }}</span>
-                </div>
+@php
+    $heroConfig = config('store.hero', []);
+    $slides = $heroConfig['slides'] ?? [];
+    $claims = config('store.claims', []);
+    $videoRelPath = $heroConfig['video'] ?? 'videos/hero.mp4';
+    $posterRelPath = $heroConfig['poster'] ?? 'images/beranda/hero-poster.jpg';
 
-                <h1 class="font-serif-luxury text-4xl sm:text-5xl lg:text-6xl font-bold text-[#2B1224] leading-tight">
-                    Pesona Aroma <br>
-                    <span style="background: linear-gradient(135deg, #C2185B 0%, #8A6200 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Kemewahan Abadi</span>
-                </h1>
+    $hasHeroVideo = $videoRelPath && file_exists(public_path($videoRelPath));
+    $hasHeroPoster = $posterRelPath && file_exists(public_path($posterRelPath));
+    $youtubeEmbedUrl = config('store.youtube_embed_url');
+    $autoplayInterval = (int) ($heroConfig['autoplay_interval'] ?? 7000);
+@endphp
 
-                <p class="text-[#5A3A47] text-base sm:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0 font-medium">
-                    Racikan wewangian Haute Parfumerie dari konsentrat minyak murni pilihan. Hadirkan karisma elegan, keharuman berkesan, dan daya pikat yang tak terlupakan.
-                </p>
+<!-- Premium Hero Banner Slider (Video Desktop + Poster Mobile + Pink Gold & Plum Overlay) -->
+<section
+    aria-label="Banner Utama Parfum IDF"
+    class="relative overflow-hidden text-[#FFF8F4]"
+    style="background: linear-gradient(125deg, #1A0815 0%, #2B1224 45%, #4A1D3A 82%, #6E254E 100%);"
+    x-data="{
+        activeSlide: 0,
+        totalSlides: {{ count($slides) }},
+        autoplayIntervalMs: {{ $autoplayInterval }},
+        autoTimer: null,
+        isPaused: false,
+        isDesktop: window.innerWidth >= 768,
+        reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        videoPlaying: true,
+        youtubeModalOpen: false,
+        touchStartX: 0,
+        touchStartY: 0,
 
-                <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
-                    <a href="{{ route('catalog.index') }}" class="w-full sm:w-auto px-8 py-3.5 rounded-full btn-pink-gold font-bold text-sm tracking-wider shadow-lg flex items-center justify-center gap-2">
-                        <span>Jelajahi Katalog</span>
-                        <i class="fa-solid fa-arrow-right text-xs"></i>
-                    </a>
-                    <a href="#scent-pyramid" class="w-full sm:w-auto px-8 py-3.5 rounded-full btn-secondary-luxury font-bold text-sm tracking-wider shadow-xs text-center">
-                        Panduan Aroma
-                    </a>
-                </div>
+        init() {
+            this.updateViewport();
+            window.addEventListener('resize', () => this.updateViewport(), { passive: true });
 
-                <!-- Dynamic Marketing Claims (Dark Gold & Dark Plum: Contrast >= 5.5:1) -->
-                <div class="grid grid-cols-3 gap-6 pt-8 border-t border-[#F0CFD9] max-w-md mx-auto lg:mx-0">
-                    <div>
-                        <p class="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#8A6200]">{{ config('store.claims.longevity.value') }}</p>
-                        <p class="text-xs sm:text-sm font-semibold text-[#2B1224] mt-1">{{ config('store.claims.longevity.label') }}</p>
-                    </div>
-                    <div>
-                        <p class="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#8A6200]">{{ config('store.claims.purity.value') }}</p>
-                        <p class="text-xs sm:text-sm font-semibold text-[#2B1224] mt-1">{{ config('store.claims.purity.label') }}</p>
-                    </div>
-                    <div>
-                        <p class="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#8A6200]">{{ config('store.claims.ethical.value') }}</p>
-                        <p class="text-xs sm:text-sm font-semibold text-[#2B1224] mt-1">{{ config('store.claims.ethical.label') }}</p>
-                    </div>
-                </div>
+            if (!this.reducedMotion && this.totalSlides > 1) {
+                this.startAutoplay();
+            }
+
+            if (this.reducedMotion) {
+                this.videoPlaying = false;
+            }
+        },
+
+        updateViewport() {
+            this.isDesktop = window.innerWidth >= 768;
+        },
+
+        startAutoplay() {
+            if (this.reducedMotion || this.totalSlides <= 1) return;
+            this.stopAutoplay();
+            this.autoTimer = setInterval(() => {
+                if (!this.isPaused && !this.youtubeModalOpen) {
+                    this.nextSlide();
+                }
+            }, this.autoplayIntervalMs);
+        },
+
+        stopAutoplay() {
+            if (this.autoTimer) {
+                clearInterval(this.autoTimer);
+                this.autoTimer = null;
+            }
+        },
+
+        pauseAuto() {
+            this.isPaused = true;
+        },
+
+        resumeAuto() {
+            if (!this.youtubeModalOpen) {
+                this.isPaused = false;
+            }
+        },
+
+        goToSlide(index) {
+            this.activeSlide = (index + this.totalSlides) % this.totalSlides;
+        },
+
+        nextSlide() {
+            this.goToSlide(this.activeSlide + 1);
+        },
+
+        prevSlide() {
+            this.goToSlide(this.activeSlide - 1);
+        },
+
+        toggleVideo() {
+            const video = this.$refs.heroVideo;
+            if (!video) return;
+            if (video.paused) {
+                video.play().catch(() => {});
+                this.videoPlaying = true;
+            } else {
+                video.pause();
+                this.videoPlaying = false;
+            }
+        },
+
+        openYoutubeModal() {
+            this.youtubeModalOpen = true;
+            this.isPaused = true;
+            const video = this.$refs.heroVideo;
+            if (video && !video.paused) {
+                video.pause();
+                this.videoPlaying = false;
+            }
+        },
+
+        closeYoutubeModal() {
+            this.youtubeModalOpen = false;
+            this.isPaused = false;
+        },
+
+        onTouchStart(e) {
+            if (!e.changedTouches || !e.changedTouches.length) return;
+            this.touchStartX = e.changedTouches[0].clientX;
+            this.touchStartY = e.changedTouches[0].clientY;
+            this.pauseAuto();
+        },
+
+        onTouchEnd(e) {
+            if (!e.changedTouches || !e.changedTouches.length) return;
+            const dx = e.changedTouches[0].clientX - this.touchStartX;
+            const dy = e.changedTouches[0].clientY - this.touchStartY;
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+                if (dx < 0) {
+                    this.nextSlide();
+                } else {
+                    this.prevSlide();
+                }
+            }
+            this.resumeAuto();
+        }
+    }"
+    @mouseenter="pauseAuto()"
+    @mouseleave="resumeAuto()"
+    @touchstart.passive="onTouchStart($event)"
+    @touchend.passive="onTouchEnd($event)"
+    @keydown.escape.window="if (youtubeModalOpen) closeYoutubeModal()"
+>
+    <!-- Fixed Height Container to Prevent Layout Shifts -->
+    <div class="relative min-h-[640px] md:min-h-[650px] lg:min-h-[680px] flex items-center">
+
+        <!-- SLIDES BACKGROUND MEDIA LAYER -->
+        @foreach($slides as $index => $slide)
+            @php
+                $bgImagePath = $slide['background_image'] ?? null;
+                $hasBgImage = $bgImagePath && file_exists(public_path($bgImagePath));
+                $isVideoSlide = ($slide['type'] ?? 'image') === 'video';
+            @endphp
+
+            <div
+                x-show="activeSlide === {{ $index }}"
+                x-transition:enter="transition ease-out duration-500"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="transition ease-in duration-300"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                class="absolute inset-0 pointer-events-none"
+                aria-hidden="true"
+            >
+                @if($isVideoSlide)
+                    <!-- Desktop Video (only rendered >= 768px and when prefers-reduced-motion is not reduced) -->
+                    @if($hasHeroVideo)
+                        <template x-if="isDesktop && !reducedMotion">
+                            <video
+                                x-ref="heroVideo"
+                                class="w-full h-full object-cover"
+                                autoplay
+                                muted
+                                loop
+                                playsinline
+                                preload="metadata"
+                                @if($hasHeroPoster) poster="{{ asset($posterRelPath) }}" @endif
+                            >
+                                <source src="{{ asset($videoRelPath) }}" type="video/mp4">
+                            </video>
+                        </template>
+                    @endif
+
+                    <!-- Mobile (<768px) or Reduced Motion or Video Fallback Poster -->
+                    @if($hasHeroPoster)
+                        <img
+                            src="{{ asset($posterRelPath) }}"
+                            alt=""
+                            class="w-full h-full object-cover"
+                            :class="(isDesktop && !reducedMotion && {{ $hasHeroVideo ? 'true' : 'false' }}) ? 'hidden' : 'block'"
+                            loading="eager"
+                        >
+                    @endif
+                @elseif($hasBgImage)
+                    <img
+                        src="{{ asset($bgImagePath) }}"
+                        alt=""
+                        class="w-full h-full object-cover"
+                        loading="lazy"
+                    >
+                @endif
+
+                <!-- Luxury Rose Gold & Deep Plum Gradient Overlay (Guarantees >= 4.5:1 Contrast) -->
+                <div class="absolute inset-0"
+                     style="background: linear-gradient(105deg, rgba(22, 6, 18, 0.94) 0%, rgba(43, 18, 36, 0.86) 52%, rgba(74, 29, 58, 0.68) 100%);"></div>
+
+                <!-- Subtle Rose Gold Ambient Glow -->
+                <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full opacity-25 blur-3xl"
+                     style="background: radial-gradient(circle, #E7C873 0%, #C2185B 55%, transparent 75%);"></div>
+                <div class="absolute -bottom-24 left-1/3 w-80 h-80 rounded-full opacity-20 blur-3xl"
+                     style="background: radial-gradient(circle, #D4748B 0%, transparent 70%);"></div>
             </div>
+        @endforeach
 
-            <!-- Right Hero Image Showcase (Clean Panel with High Contrast) -->
-            <div class="relative flex justify-center">
-                <div class="w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-[#E91E63]/25 to-[#FF80AB]/20 absolute blur-3xl pointer-events-none"></div>
-                
-                @if($heroProduct)
-                    <div class="relative rounded-3xl overflow-hidden shadow-2xl border-2 border-[#F0CFD9] max-w-md w-full bg-white p-4 group">
-                        <a href="{{ route('catalog.show', $heroProduct->slug) }}" class="block relative rounded-2xl overflow-hidden">
-                            <img src="{{ $heroProduct->image_url }}" 
-                                 alt="{{ $heroProduct->name }}" 
-                                 class="w-full h-80 sm:h-96 object-cover rounded-2xl group-hover:scale-105 transition-transform duration-700">
-                        </a>
-                        
-                        <!-- Product Info Overlay Panel (Solid White with Contrast Borders) -->
-                        <div class="absolute bottom-7 left-7 right-7 p-4 bg-white/98 rounded-2xl shadow-xl border border-[#F0CFD9]">
-                            <div class="flex justify-between items-start gap-3">
-                                <div>
-                                    <span class="text-[11px] font-bold uppercase tracking-widest text-[#B0455F] block">{{ $heroProduct->category->name }}</span>
-                                    <h3 class="font-serif-luxury font-bold text-lg sm:text-xl text-[#2B1224]">
-                                        <a href="{{ route('catalog.show', $heroProduct->slug) }}" class="hover:text-[#B0455F] transition-colors">{{ $heroProduct->name }}</a>
-                                    </h3>
-                                    <p class="text-xs text-[#5A3A47] mt-0.5 truncate max-w-[200px] font-medium">{{ $heroProduct->top_notes ?? 'Piramida Aroma Eksklusif' }}</p>
-                                </div>
-                                <span class="font-serif-luxury font-bold text-[#8A6200] text-lg flex-shrink-0">{{ $heroProduct->formatted_price }}</span>
+        <!-- FOREGROUND CONTENT CONTAINER -->
+        <div class="relative z-10 w-full max-w-7xl mx-auto px-5 md:px-16 lg:px-20 py-14 md:py-16 pb-24 md:pb-20">
+            @foreach($slides as $index => $slide)
+                @php
+                    $productImagePath = $slide['image'] ?? null;
+                    $hasProductImage = $productImagePath && file_exists(public_path($productImagePath));
+                    $showYoutubeBtn = !empty($slide['show_youtube']) && !empty($youtubeEmbedUrl);
+                    $primaryCtaLabel = $slide['primary_cta']['label'] ?? 'Jelajahi Katalog';
+                    $primaryCtaUrl = url($slide['primary_cta']['url'] ?? '/katalog');
+                @endphp
+
+                <div
+                    x-show="activeSlide === {{ $index }}"
+                    x-transition:enter="transition ease-out duration-500"
+                    x-transition:enter-start="opacity-0 translate-y-2"
+                    x-transition:enter-end="opacity-100 translate-y-0"
+                    class="grid grid-cols-1 {{ $hasProductImage ? 'lg:grid-cols-12' : '' }} gap-10 lg:gap-12 items-center"
+                >
+                    <!-- Left Content (Expands cleanly if no right-side PNG image exists) -->
+                    <div class="{{ $hasProductImage ? 'lg:col-span-7' : 'lg:col-span-12 max-w-3xl' }} space-y-6 text-center md:text-left">
+
+                        <!-- Eyebrow -->
+                        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#2B1224]/80 border border-[#E7C873]/45 shadow-sm">
+                            <span class="w-2 h-2 rounded-full bg-[#E7C873]"></span>
+                            <span class="text-[11px] sm:text-xs font-bold tracking-[0.22em] uppercase text-[#E7C873]">
+                                {{ $slide['eyebrow'] ?? 'PARFUM IDF - HAUTE PARFUMERIE' }}
+                            </span>
+                        </div>
+
+                        <!-- Headline (H1 on Slide 1, H2 on Slides 2-3 for SEO accessibility) -->
+                        @if($index === 0)
+                            <h1 class="font-serif-luxury text-4xl sm:text-5xl lg:text-6xl font-bold text-[#FFF8F4] leading-[1.12] tracking-tight">
+                                {{ $slide['headline'] ?? 'Pesona Aroma Kemewahan Abadi' }}
+                            </h1>
+                        @else
+                            <h2 class="font-serif-luxury text-4xl sm:text-5xl lg:text-6xl font-bold text-[#FFF8F4] leading-[1.12] tracking-tight">
+                                {{ $slide['headline'] }}
+                            </h2>
+                        @endif
+
+                        <!-- One-Sentence Subtitle -->
+                        <p class="text-[#FFF1E6] text-base sm:text-lg leading-relaxed max-w-2xl mx-auto md:mx-0 font-normal">
+                            {{ $slide['subtitle'] ?? '' }}
+                        </p>
+
+                        <!-- Action Buttons (Full width on mobile) -->
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center md:justify-start gap-3.5 pt-2">
+                            <a href="{{ $primaryCtaUrl }}"
+                               class="w-full sm:w-auto px-8 py-3.5 rounded-full btn-pink-gold font-bold text-sm tracking-wide shadow-xl flex items-center justify-center gap-2.5">
+                                <span>{{ $primaryCtaLabel }}</span>
+                                <i class="fa-solid fa-arrow-right text-xs"></i>
+                            </a>
+
+                            @if($showYoutubeBtn)
+                                <button
+                                    type="button"
+                                    @click="openYoutubeModal()"
+                                    aria-label="{{ $slide['youtube_label'] ?? 'Tonton Review' }} di YouTube"
+                                    class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-[#2B1224]/75 hover:bg-[#4A1D3A] text-[#FFF8F4] border border-[#E7C873]/60 hover:border-[#E7C873] font-semibold text-sm tracking-wide transition-all flex items-center justify-center gap-2.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C873]"
+                                >
+                                    <span class="w-6 h-6 rounded-full bg-[#E7C873] text-[#2B1224] flex items-center justify-center text-[10px]">
+                                        <i class="fa-solid fa-play ml-0.5"></i>
+                                    </span>
+                                    <span>{{ $slide['youtube_label'] ?? 'Tonton Review' }}</span>
+                                </button>
+                            @endif
+                        </div>
+
+                        <!-- Three Neutral Advantage Badges (Outline Icons in Circles) -->
+                        @if(!empty($claims))
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-7 mt-2 border-t border-[#E7C873]/25 text-left">
+                                @foreach($claims as $claim)
+                                    <div class="flex items-center gap-3.5">
+                                        <div class="w-11 h-11 rounded-full border border-[#E7C873]/55 bg-[#2B1224]/70 text-[#E7C873] flex items-center justify-center flex-shrink-0">
+                                            @switch($claim['icon'] ?? 'sparkles')
+                                                @case('sun')
+                                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <circle cx="12" cy="12" r="4"></circle>
+                                                        <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                                                    </svg>
+                                                    @break
+                                                @case('shield')
+                                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                                                    </svg>
+                                                    @break
+                                                @default
+                                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"></path>
+                                                    </svg>
+                                            @endswitch
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="text-xs sm:text-sm font-bold text-[#FFF8F4] leading-snug">{{ $claim['title'] ?? '' }}</p>
+                                            <p class="text-xs text-[#F0CFD9] truncate">{{ $claim['description'] ?? '' }}</p>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+
+                    <!-- Right Optional Floating Product PNG -->
+                    @if($hasProductImage)
+                        <div class="lg:col-span-5 flex justify-center items-center">
+                            <div class="relative flex justify-center items-center">
+                                <div class="w-64 h-64 sm:w-80 sm:h-80 rounded-full opacity-35 blur-3xl absolute pointer-events-none"
+                                     style="background: radial-gradient(circle, #E7C873 0%, #C2185B 65%, transparent 100%);"></div>
+                                <img
+                                    src="{{ asset($productImagePath) }}"
+                                    alt="{{ $slide['headline'] ?? 'Parfum IDF' }}"
+                                    loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
+                                    class="relative z-10 max-h-72 sm:max-h-96 w-auto object-contain hero-float drop-shadow-[0_24px_38px_rgba(0,0,0,0.55)]"
+                                >
                             </div>
                         </div>
-                    </div>
-                @else
-                    <div class="relative rounded-3xl overflow-hidden shadow-2xl border-2 border-[#F0CFD9] max-w-md w-full bg-white p-4">
-                        <img src="{{ asset('images/placeholders/product-placeholder.svg') }}" 
-                             alt="Hero Perfume Parfum IDF" 
-                             class="w-full h-80 sm:h-96 object-cover rounded-2xl">
-                    </div>
-                @endif
+                    @endif
+                </div>
+            @endforeach
+        </div>
+
+        <!-- DESKTOP VIDEO PAUSE / PLAY BUTTON (Visible when Slide 1 Video is active on Desktop) -->
+        @if($hasHeroVideo)
+            <div x-show="activeSlide === 0 && isDesktop && !reducedMotion" class="absolute bottom-6 right-4 sm:right-8 z-20">
+                <button
+                    type="button"
+                    @click="toggleVideo()"
+                    :aria-label="videoPlaying ? 'Jeda video latar hero' : 'Putar video latar hero'"
+                    :aria-pressed="!videoPlaying"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#2B1224]/80 hover:bg-[#4A1D3A] text-[#FFF8F4] border border-[#E7C873]/50 text-xs font-semibold backdrop-blur-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C873]"
+                >
+                    <i class="fa-solid" :class="videoPlaying ? 'fa-pause text-[#E7C873]' : 'fa-play text-[#E7C873]'"></i>
+                    <span x-text="videoPlaying ? 'Jeda Video' : 'Putar Video'"></span>
+                </button>
+            </div>
+        @endif
+
+        <!-- SLIDER LEFT / RIGHT ARROWS (Desktop) -->
+        @if(count($slides) > 1)
+            <button
+                type="button"
+                @click="prevSlide()"
+                aria-label="Slide sebelumnya"
+                class="hidden md:flex absolute left-4 lg:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#2B1224]/75 hover:bg-[#C2185B] text-[#FFF8F4] border border-[#E7C873]/50 items-center justify-center transition-all shadow-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C873]"
+            >
+                <i class="fa-solid fa-chevron-left text-sm"></i>
+            </button>
+
+            <button
+                type="button"
+                @click="nextSlide()"
+                aria-label="Slide berikutnya"
+                class="hidden md:flex absolute right-4 lg:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#2B1224]/75 hover:bg-[#C2185B] text-[#FFF8F4] border border-[#E7C873]/50 items-center justify-center transition-all shadow-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C873]"
+            >
+                <i class="fa-solid fa-chevron-right text-sm"></i>
+            </button>
+
+            <!-- SLIDER INDICATOR DOTS -->
+            <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5" role="tablist" aria-label="Navigasi slide banner">
+                @foreach($slides as $index => $slide)
+                    <button
+                        type="button"
+                        role="tab"
+                        @click="goToSlide({{ $index }})"
+                        aria-label="Pilih slide {{ $index + 1 }}: {{ $slide['headline'] ?? 'Banner' }}"
+                        :aria-selected="activeSlide === {{ $index }} ? 'true' : 'false'"
+                        class="h-2.5 rounded-full transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C873]"
+                        :class="activeSlide === {{ $index }} ? 'w-8 bg-[#E7C873]' : 'w-2.5 bg-white/45 hover:bg-white/80'"
+                    ></button>
+                @endforeach
+            </div>
+        @endif
+    </div>
+
+    <!-- YOUTUBE REVIEW MODAL (youtube-nocookie.com lazy-loaded only when opened) -->
+    @if($youtubeEmbedUrl)
+        <div
+            x-show="youtubeModalOpen"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            @click.self="closeYoutubeModal()"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Video Review Parfum IDF"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+            style="display: none;"
+        >
+            <div class="relative w-full max-w-4xl bg-[#2B1224] rounded-3xl border border-[#E7C873]/60 shadow-2xl overflow-hidden">
+                <div class="flex items-center justify-between px-5 py-3.5 border-b border-[#E7C873]/25">
+                    <span class="font-serif-luxury text-sm sm:text-base font-bold text-[#E7C873] flex items-center gap-2">
+                        <i class="fa-brands fa-youtube text-[#D4748B]"></i>
+                        <span>Review Parfum IDF</span>
+                    </span>
+                    <button
+                        type="button"
+                        @click="closeYoutubeModal()"
+                        aria-label="Tutup modal video"
+                        class="w-9 h-9 rounded-full bg-white/10 hover:bg-[#C2185B] text-[#FFF8F4] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C873]"
+                    >
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="relative w-full aspect-video bg-black">
+                    <template x-if="youtubeModalOpen">
+                        <iframe
+                            src="{{ $youtubeEmbedUrl }}"
+                            title="Video Review Parfum IDF"
+                            class="w-full h-full"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen
+                        ></iframe>
+                    </template>
+                </div>
             </div>
         </div>
-    </div>
+    @endif
 </section>
 
 <!-- Category Banner Section (Dynamic 2 Categories: Parfum IDF & Body Mist) -->
@@ -212,7 +560,7 @@
                 01
             </div>
             <h3 class="font-serif-luxury font-bold text-xl text-[#2B1224]">Top Notes</h3>
-            <span class="inline-block text-xs font-bold text-[#8A6200] bg-amber-50 border border-amber-200 px-3.5 py-1 rounded-full">15-30 Menit Pertama</span>
+            <span class="inline-block text-xs font-bold text-[#8A6200] bg-amber-50 border border-amber-200 px-3.5 py-1 rounded-full">Aroma Pembuka</span>
             <p class="text-xs sm:text-sm text-[#5A3A47] leading-relaxed font-medium">
                 Kesan pertama saat parfum disemprotkan. Biasanya terdiri dari aroma sitrus segar, buah manis, atau dedaunan hijau yang memikat pandangan pertama.
             </p>
@@ -223,7 +571,7 @@
                 02
             </div>
             <h3 class="font-serif-luxury font-bold text-xl text-[#2B1224]">Heart / Middle Notes</h3>
-            <span class="inline-block text-xs font-bold text-[#B0455F] bg-[#FFE9F0] border border-[#F0CFD9] px-3.5 py-1 rounded-full">2 - 4 Jam Kemudian</span>
+            <span class="inline-block text-xs font-bold text-[#B0455F] bg-[#FFE9F0] border border-[#F0CFD9] px-3.5 py-1 rounded-full">Aroma Utama</span>
             <p class="text-xs sm:text-sm text-[#5A3A47] leading-relaxed font-medium">
                 Jiwa utama dari wewangian. Muncul saat top notes mulai mereda, menghadirkan keanggunan aroma kelopak bunga, rempah-rempah halus, dan kemewahan alami.
             </p>
@@ -234,9 +582,9 @@
                 03
             </div>
             <h3 class="font-serif-luxury font-bold text-xl text-[#2B1224]">Base Notes</h3>
-            <span class="inline-block text-xs font-bold text-purple-900 bg-purple-50 border border-purple-200 px-3.5 py-1 rounded-full">Hingga 24 Jam</span>
+            <span class="inline-block text-xs font-bold text-purple-900 bg-purple-50 border border-purple-200 px-3.5 py-1 rounded-full">Aroma Penutup</span>
             <p class="text-xs sm:text-sm text-[#5A3A47] leading-relaxed font-medium">
-                Pondasi akhir yang bertahan lama di kulit dan pakaian. Terdiri dari kayu cendana, amber, oud, vanila, dan musk yang memberikan kesan hangat dan mendalam.
+                Pondasi akhir yang meninggalkan jejak lembut di kulit dan pakaian. Terdiri dari kayu cendana, amber, oud, vanila, dan musk yang memberikan kesan hangat dan mendalam.
             </p>
         </div>
     </div>
