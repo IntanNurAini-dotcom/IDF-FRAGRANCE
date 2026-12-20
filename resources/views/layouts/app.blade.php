@@ -325,6 +325,13 @@
                 animation: heroFloat 5.5s ease-in-out infinite;
             }
         }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
     </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col justify-between">

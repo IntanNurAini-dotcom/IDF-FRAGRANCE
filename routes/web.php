@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminAromaStoryController;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminProductController;
@@ -58,6 +59,9 @@ Route::middleware(['auth', AdminMiddleware::class])
 
         // Product Management
         Route::resource('products', AdminProductController::class);
+
+        // Cerita Aroma (Review Video Carousel Management)
+        Route::resource('aroma-stories', AdminAromaStoryController::class)->except(['show']);
 
         // Order Management
         Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');

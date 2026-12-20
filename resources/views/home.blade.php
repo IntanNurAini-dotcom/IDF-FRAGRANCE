@@ -555,6 +555,231 @@
     </div>
 </section>
 
+<!-- CERITA AROMA IDF (Vertical 9:16 Video Story Carousel) -->
+@if(isset($aromaStories) && $aromaStories->isNotEmpty())
+    @php
+        $aromaStoriesPayload = $aromaStories->map(function ($story) {
+            return [
+                'id' => $story->id,
+                'title' => $story->title,
+                'reviewer' => $story->reviewer_name,
+                'scent_mood' => $story->scent_mood,
+                'embed_url' => $story->youtube_embed_url,
+                'is_vertical' => $story->is_vertical_youtube,
+                'product_name' => ($story->product && $story->product->is_active) ? $story->product->name : null,
+                'product_url' => ($story->product && $story->product->is_active) ? route('catalog.show', $story->product->slug) : null,
+            ];
+        })->values();
+    @endphp
+
+    <section
+        id="cerita-aroma"
+        aria-label="Cerita Aroma IDF"
+        class="py-12 sm:py-16 relative overflow-hidden"
+        style="background: linear-gradient(135deg, #240D1D 0%, #3A152E 52%, #2B1224 100%);"
+        x-data="{
+            stories: @js($aromaStoriesPayload),
+            activeStory: null,
+            scrollTrack(direction) {
+                const track = this.$refs.storyTrack;
+                if (!track) return;
+                const step = Math.max(track.clientWidth * 0.72, 240);
+                track.scrollBy({ left: direction * step, behavior: 'smooth' });
+            },
+            openStory(index) {
+                this.activeStory = this.stories[index] ?? null;
+            },
+            closeStory() {
+                this.activeStory = null;
+            }
+        }"
+        @keydown.escape.window="if (activeStory) closeStory()"
+    >
+        <!-- Decorative Rose Gold Ambient Blobs -->
+        <div class="absolute -top-24 -left-20 w-72 h-72 rounded-full opacity-20 blur-3xl pointer-events-none"
+             style="background: radial-gradient(circle, #E7C873 0%, transparent 70%);"></div>
+        <div class="absolute -bottom-24 -right-20 w-80 h-80 rounded-full opacity-25 blur-3xl pointer-events-none"
+             style="background: radial-gradient(circle, #C2185B 0%, transparent 70%);"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <!-- Section Header Row -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8 sm:mb-10">
+                <div>
+                    <span class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-[#E7C873] block mb-1.5">
+                        ✦ Kisah &amp; Ulasan Nyata ✦
+                    </span>
+                    <h2 class="font-serif-luxury text-2xl sm:text-4xl font-bold text-[#FFF8F4] tracking-tight">
+                        CERITA AROMA <span class="text-[#E7C873]">IDF</span>
+                    </h2>
+                    <div class="w-14 h-[3px] rounded-full mt-3" style="background: linear-gradient(90deg, #E7C873 0%, #D4748B 100%);"></div>
+                </div>
+
+                <div class="flex items-center justify-between md:justify-end gap-4 w-full md:w-auto">
+                    <p class="text-xs sm:text-sm text-[#FFF1E6]/90 max-w-xs leading-relaxed font-medium">
+                        Kesan nyata dari pencinta wewangian yang telah mencoba koleksi Parfum IDF &amp; Body Mist.
+                    </p>
+                    <div class="hidden sm:flex items-center gap-2 flex-shrink-0">
+                        <button type="button"
+                                @click="scrollTrack(-1)"
+                                aria-label="Geser cerita aroma ke kiri"
+                                class="w-10 h-10 rounded-full bg-white/10 hover:bg-[#C2185B] text-[#FFF8F4] border border-[#E7C873]/50 flex items-center justify-center transition-all cursor-pointer">
+                            <i class="fa-solid fa-chevron-left text-xs"></i>
+                        </button>
+                        <button type="button"
+                                @click="scrollTrack(1)"
+                                aria-label="Geser cerita aroma ke kanan"
+                                class="w-10 h-10 rounded-full bg-white/10 hover:bg-[#C2185B] text-[#FFF8F4] border border-[#E7C873]/50 flex items-center justify-center transition-all cursor-pointer">
+                            <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Horizontal Snap Carousel (5 cards on desktop, 3 on tablet, 1.7 on mobile) -->
+            <div x-ref="storyTrack"
+                 class="flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2">
+                @foreach($aromaStories as $idx => $story)
+                    <button
+                        type="button"
+                        @click="openStory({{ $idx }})"
+                        aria-label="Putar cerita aroma {{ $story->title }} oleh {{ $story->reviewer_name }}"
+                        class="group relative flex-shrink-0 snap-start w-[58%] sm:w-[38%] md:w-[calc((100%-2.5rem)/3)] lg:w-[calc((100%-5rem)/5)] aspect-[9/16] rounded-2xl overflow-hidden border border-[#E7C873]/45 hover:border-[#E7C873] bg-[#1A0815] shadow-xl hover:-translate-y-1.5 transition-all duration-300 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C873]"
+                    >
+                        <img
+                            src="{{ $story->thumbnail_url }}"
+                            alt="{{ $story->title }}"
+                            loading="lazy"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                        >
+
+                        <!-- Top & Bottom High-Contrast Dark Plum Gradient Overlay -->
+                        <div class="absolute inset-0"
+                             style="background: linear-gradient(180deg, rgba(23, 5, 19, 0.52) 0%, rgba(23, 5, 19, 0.05) 38%, rgba(23, 5, 19, 0.45) 65%, rgba(23, 5, 19, 0.94) 100%);"></div>
+
+                        <!-- Top Floating Tags -->
+                        <div class="absolute top-3 left-3 right-3 flex flex-wrap items-start justify-between gap-1.5">
+                            @if($story->scent_mood)
+                                <span class="px-2.5 py-1 rounded-full bg-[#2B1224]/80 backdrop-blur-xs border border-[#E7C873]/40 text-[10px] font-bold text-[#E7C873] truncate max-w-[58%]">
+                                    ✦ {{ $story->scent_mood }}
+                                </span>
+                            @endif
+
+                            @if($story->product && $story->product->is_active)
+                                <span class="px-2 py-0.5 rounded-full bg-[#C2185B]/90 text-[9px] font-bold text-white truncate max-w-[48%] shadow-xs">
+                                    {{ $story->product->name }}
+                                </span>
+                            @endif
+                        </div>
+
+                        <!-- Center Subtle Play Aura on Hover -->
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <div class="w-12 h-12 rounded-full bg-[#2B1224]/75 border border-[#E7C873]/80 text-[#E7C873] flex items-center justify-center shadow-lg opacity-85 group-hover:opacity-100 group-hover:scale-110 group-hover:bg-[#C2185B] group-hover:text-white transition-all duration-300">
+                                <i class="fa-solid fa-play text-sm ml-0.5"></i>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Story Info & Reviewer Handle -->
+                        <div class="absolute bottom-0 inset-x-0 p-3.5 sm:p-4 space-y-2">
+                            <p class="text-xs sm:text-sm font-semibold text-[#FFF8F4] leading-snug line-clamp-2">
+                                "{{ $story->title }}"
+                            </p>
+                            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/15">
+                                <span class="text-[11px] sm:text-xs font-bold text-[#E7C873] truncate">
+                                    {{ $story->reviewer_name }}
+                                </span>
+                                <span class="w-6 h-6 rounded-full bg-white/15 text-[#FFF8F4] flex items-center justify-center text-[9px] flex-shrink-0 group-hover:bg-[#E7C873] group-hover:text-[#2B1224] transition-colors">
+                                    <i class="fa-solid fa-play ml-0.5"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </button>
+                @endforeach
+            </div>
+
+            <p class="sm:hidden text-[11px] text-[#E7C873]/85 font-medium text-center pt-2">
+                Geser ke samping untuk melihat cerita aroma lainnya &rarr;
+            </p>
+        </div>
+
+        <!-- YOUTUBE STORY MODAL PLAYER (youtube-nocookie.com lazy loaded on click) -->
+        <div
+            x-show="activeStory !== null"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            @click.self="closeStory()"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Pemutar Cerita Aroma IDF"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4"
+            style="display: none;"
+        >
+            <div class="relative w-full bg-[#2B1224] rounded-3xl border border-[#E7C873]/60 shadow-2xl overflow-hidden transition-all"
+                 :class="activeStory?.is_vertical ? 'max-w-sm' : 'max-w-3xl'">
+                <div class="flex items-center justify-between px-4 py-3 border-b border-[#E7C873]/25 gap-3">
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-[#E7C873] block truncate" x-text="activeStory?.reviewer"></span>
+                        <h3 class="font-serif-luxury text-sm font-bold text-[#FFF8F4] truncate" x-text="activeStory?.title"></h3>
+                    </div>
+                    <button
+                        type="button"
+                        @click="closeStory()"
+                        aria-label="Tutup pemutar cerita aroma"
+                        class="w-8 h-8 rounded-full bg-white/10 hover:bg-[#C2185B] text-[#FFF8F4] flex items-center justify-center transition-colors flex-shrink-0 cursor-pointer"
+                    >
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+
+                <div class="relative w-full bg-black"
+                     :class="activeStory?.is_vertical ? 'aspect-[9/16] max-h-[70vh]' : 'aspect-video'">
+                    <template x-if="activeStory && activeStory.embed_url">
+                        <iframe
+                            :src="activeStory.embed_url"
+                            :title="activeStory.title"
+                            class="w-full h-full"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen
+                        ></iframe>
+                    </template>
+                </div>
+
+                <template x-if="activeStory && activeStory.product_url">
+                    <div class="px-4 py-3 bg-[#1F0B19] border-t border-[#E7C873]/20 flex items-center justify-between gap-3">
+                        <span class="text-[11px] text-[#F0CFD9] truncate">
+                            Varian di video: <strong class="text-[#FFF8F4]" x-text="activeStory.product_name"></strong>
+                        </span>
+                        <a :href="activeStory.product_url"
+                           class="px-4 py-1.5 rounded-full btn-pink-gold text-[11px] font-bold flex-shrink-0">
+                            Lihat Produk
+                        </a>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </section>
+@elseif(Auth::check() && Auth::user()->isAdmin())
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+        <div class="rounded-2xl border border-dashed border-[#D4748B] bg-white/80 p-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <div class="flex items-center gap-3 text-[#2B1224]">
+                <span class="w-10 h-10 rounded-full bg-[#FFE9F0] text-[#B0455F] flex items-center justify-center flex-shrink-0">
+                    <i class="fa-solid fa-clapperboard"></i>
+                </span>
+                <div>
+                    <strong class="block text-sm font-serif-luxury">Section "CERITA AROMA IDF" Siap Diisi</strong>
+                    <span class="text-[#5A3A47]">Tambahkan minimal 1 video YouTube/Shorts di Admin Panel agar carousel review tampil untuk pengunjung.</span>
+                </div>
+            </div>
+            <a href="{{ route('admin.aroma-stories.create') }}" class="px-5 py-2.5 rounded-full btn-pink-gold font-bold flex-shrink-0">
+                + Tambah Cerita Aroma
+            </a>
+        </div>
+    </section>
+@endif
+
 <!-- Scent Pyramid Guide Section -->
 <section id="scent-pyramid" class="py-12 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-16">

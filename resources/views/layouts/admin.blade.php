@@ -77,6 +77,11 @@
                     Kelola Pesanan
                 </a>
 
+                <a href="{{ route('admin.aroma-stories.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('admin.aroma-stories.*') ? 'bg-[#C2185B]/30 text-[#E7C873] border-l-4 border-[#C2185B] font-bold' : 'text-[#FFF1E6]/80 hover:bg-white/10 hover:text-white' }}">
+                    <i class="fa-solid fa-clapperboard text-sm w-5 text-[#E7C873]"></i>
+                    Cerita Aroma
+                </a>
+
                 <div class="pt-6 pb-2 px-4 text-[10px] uppercase font-bold tracking-wider text-[#E7C873]/70">
                     Situs Utama
                 </div>
@@ -129,6 +134,7 @@
                 <a href="{{ route('admin.products.index') }}" class="px-3 py-1.5 rounded-lg {{ request()->routeIs('admin.products.*') ? 'bg-[#FFE9F0] text-[#2B1224] border border-[#F0CFD9] font-bold' : 'text-[#5A3A47] hover:text-[#2B1224]' }}">Produk</a>
                 <a href="{{ route('admin.categories.index') }}" class="px-3 py-1.5 rounded-lg {{ request()->routeIs('admin.categories.*') ? 'bg-[#FFE9F0] text-[#2B1224] border border-[#F0CFD9] font-bold' : 'text-[#5A3A47] hover:text-[#2B1224]' }}">Kategori</a>
                 <a href="{{ route('admin.orders.index') }}" class="px-3 py-1.5 rounded-lg {{ request()->routeIs('admin.orders.*') ? 'bg-[#FFE9F0] text-[#2B1224] border border-[#F0CFD9] font-bold' : 'text-[#5A3A47] hover:text-[#2B1224]' }}">Pesanan</a>
+                <a href="{{ route('admin.aroma-stories.index') }}" class="px-3 py-1.5 rounded-lg {{ request()->routeIs('admin.aroma-stories.*') ? 'bg-[#FFE9F0] text-[#2B1224] border border-[#F0CFD9] font-bold' : 'text-[#5A3A47] hover:text-[#2B1224]' }}">Cerita Aroma</a>
             </div>
 
             <div class="flex items-center gap-3">
@@ -152,6 +158,9 @@
             </a>
             <a href="{{ route('admin.orders.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold {{ request()->routeIs('admin.orders.*') ? 'bg-[#C2185B]/40 text-[#E7C873]' : 'text-[#FFF1E6]/80' }}">
                 <i class="fa-solid fa-receipt w-4"></i> Pesanan
+            </a>
+            <a href="{{ route('admin.aroma-stories.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold {{ request()->routeIs('admin.aroma-stories.*') ? 'bg-[#C2185B]/40 text-[#E7C873]' : 'text-[#FFF1E6]/80' }}">
+                <i class="fa-solid fa-clapperboard w-4"></i> Cerita Aroma
             </a>
             <div class="pt-2 border-t border-[#4A1D3A] flex justify-between items-center text-xs">
                 <span class="text-[#E7C873]">{{ Auth::user()->name }}</span>
