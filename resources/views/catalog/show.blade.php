@@ -109,35 +109,53 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <div class="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-2">
                         @if($product->stock > 0)
-                            <button type="submit" class="flex-1 py-3.5 px-6 rounded-full btn-pink-gold font-bold text-sm flex items-center justify-center gap-2">
+                            <button type="submit" class="w-full sm:flex-1 py-3.5 px-6 rounded-full btn-pink-gold font-bold text-sm flex items-center justify-center gap-2">
                                 <i class="fa-solid fa-bag-shopping"></i>
                                 <span>Tambah ke Keranjang Belanja</span>
                             </button>
                         @else
-                            <button type="button" disabled class="flex-1 py-3.5 px-6 rounded-full bg-gray-200 text-gray-500 font-bold text-sm cursor-not-allowed">
+                            <button type="button" disabled class="w-full sm:flex-1 py-3.5 px-6 rounded-full bg-gray-200 text-gray-500 font-bold text-sm cursor-not-allowed">
                                 Stok Saat Ini Habis
                             </button>
+                        @endif
+
+                        @if($product->shopee_url)
+                            <a href="{{ $product->shopee_url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               aria-label="Beli {{ $product->name }} di Shopee"
+                               class="w-full sm:w-auto py-3.5 px-6 rounded-full bg-[#FFF8F4] hover:bg-[#FFE9F0] text-[#8E2457] border border-[#D4748B] hover:border-[#8E2457] font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-xs">
+                                <i class="fa-solid fa-bag-shopping text-[#B0455F]"></i>
+                                <span>Beli di Shopee</span>
+                            </a>
                         @endif
 
                         <a href="https://wa.me/{{ config('store.whatsapp') }}?text={{ rawurlencode('Halo Parfum IDF, saya ingin bertanya tentang produk ' . $product->name . '.') }}" 
                            target="_blank" 
                            rel="noopener noreferrer" 
                            aria-label="Tanya tentang {{ $product->name }} via WhatsApp"
-                           class="py-3.5 px-6 rounded-full bg-[#F0FDF4] hover:bg-[#DCFCE7] text-[#166534] border border-[#86EFAC] font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-xs">
+                           class="w-full sm:w-auto py-3.5 px-6 rounded-full bg-[#F0FDF4] hover:bg-[#DCFCE7] text-[#166534] border border-[#86EFAC] font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-xs">
                             <i class="fa-brands fa-whatsapp text-lg text-[#166534]"></i>
                             <span>Tanya via WhatsApp</span>
                         </a>
 
                         @if(Auth::check() && Auth::user()->isAdmin())
                             <a href="{{ route('admin.products.edit', $product->id) }}" 
-                               class="py-3.5 px-5 rounded-full bg-amber-50 hover:bg-amber-100 text-[#8A6200] border border-amber-300 font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-xs">
+                               class="w-full sm:w-auto py-3.5 px-5 rounded-full bg-amber-50 hover:bg-amber-100 text-[#8A6200] border border-amber-300 font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-xs">
                                 <i class="fa-solid fa-pen-to-square"></i>
                                 <span>Edit di Admin</span>
                             </a>
                         @endif
                     </div>
+
+                    @if($product->shopee_url)
+                        <p class="text-xs text-[#5A3A47] font-medium flex items-center gap-1.5 pt-1">
+                            <i class="fa-solid fa-circle-info text-[#B0455F]"></i>
+                            <span>Tersedia juga di Shopee (gratis ongkir mengikuti ketentuan Shopee)</span>
+                        </p>
+                    @endif
                 </form>
             </div>
         </div>

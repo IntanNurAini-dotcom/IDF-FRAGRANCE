@@ -105,6 +105,18 @@
                         <p class="text-[11px] text-rose-600 mt-1 font-semibold">{{ $message }}</p>
                     @enderror
                 </div>
+
+                <!-- Link Shopee (Opsional) -->
+                <div>
+                    <label for="shopee_url" class="block font-bold text-gray-700 uppercase tracking-wider mb-1">Link Shopee (Opsional)</label>
+                    <input type="url" id="shopee_url" name="shopee_url" value="{{ old('shopee_url') }}" maxlength="500"
+                        placeholder="https://shopee.co.id/... atau https://id.shp.ee/..."
+                        class="w-full text-xs rounded-xl border-pink-200 focus:border-pink-500 focus:ring-pink-500 p-2.5 @error('shopee_url') border-rose-500 @enderror">
+                    <p class="text-[10px] text-gray-500 mt-1">Salin tautan produk dari aplikasi Shopee: buka produk, tekan Bagikan, lalu Salin Tautan.</p>
+                    @error('shopee_url')
+                        <p class="text-[11px] text-rose-600 mt-1 font-semibold">{{ $message }}</p>
+                    @enderror
+                </div>
             </div>
 
             <!-- Section 2: Piramida Aroma (Notes) -->

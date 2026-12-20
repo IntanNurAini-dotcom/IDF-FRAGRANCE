@@ -215,6 +215,23 @@
                                             </span>
                                         </div>
                                     @endif
+
+                                    <!-- Penanda Link Shopee -->
+                                    <div>
+                                        @if($product->shopee_url)
+                                            <a href="{{ $product->shopee_url }}" target="_blank" rel="noopener noreferrer"
+                                               title="Buka tautan produk di Shopee"
+                                               class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-100 transition-colors">
+                                                <i class="fa-solid fa-bag-shopping text-[9px]"></i>
+                                                Shopee Ada
+                                            </a>
+                                        @else
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-gray-50 text-gray-400 border border-gray-200" title="Belum ada link Shopee">
+                                                <i class="fa-solid fa-link-slash text-[9px]"></i>
+                                                Tanpa Shopee
+                                            </span>
+                                        @endif
+                                    </div>
                                 </td>
 
                                 <!-- Tombol Aksi: Edit & Hapus -->

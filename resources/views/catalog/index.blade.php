@@ -148,6 +148,16 @@
                                         </a>
                                     </div>
                                 </div>
+
+                                @if($product->shopee_url)
+                                    <a href="{{ $product->shopee_url }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="w-full py-2 px-3 rounded-full bg-[#FFF8F4] hover:bg-[#FFE9F0] text-[#8E2457] border border-[#D4748B] hover:border-[#8E2457] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+                                        <i class="fa-solid fa-bag-shopping text-[#B0455F]"></i>
+                                        <span>Beli di Shopee</span>
+                                    </a>
+                                @endif
                             </div>
                         </div>
                     @endforeach

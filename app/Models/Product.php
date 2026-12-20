@@ -25,6 +25,7 @@ class Product extends Model
         'middle_notes',
         'base_notes',
         'image',
+        'shopee_url',
         'is_featured',
         'is_active',
     ];

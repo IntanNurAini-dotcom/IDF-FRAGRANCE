@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -72,38 +73,9 @@ class AdminProductController extends Controller
     /**
      * Store a newly created product in storage.
      */
-    public function store(Request $request)
+    public function store(ProductRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'category_id' => 'required|exists:categories,id',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
-            'size' => 'required|string|max:50',
-            'description' => 'required|string',
-            'top_notes' => 'nullable|string|max:255',
-            'middle_notes' => 'nullable|string|max:255',
-            'base_notes' => 'nullable|string|max:255',
-            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'is_featured' => 'nullable|boolean',
-            'is_active' => 'nullable|boolean',
-        ], [
-            'name.required' => 'Nama produk wewangian wajib diisi.',
-            'category_id.required' => 'Kategori produk wajib dipilih.',
-            'category_id.exists' => 'Kategori yang dipilih tidak valid dalam sistem.',
-            'price.required' => 'Harga produk wewangian wajib diisi.',
-            'price.numeric' => 'Harga produk harus berupa angka nominal yang valid.',
-            'price.min' => 'Harga produk tidak boleh bernilai negatif.',
-            'stock.required' => 'Jumlah stok botol produk wajib diisi.',
-            'stock.integer' => 'Stok produk harus berupa bilangan bulat.',
-            'stock.min' => 'Stok produk tidak boleh bernilai negatif.',
-            'size.required' => 'Ukuran botol produk wajib diisi (misal: 50 ml atau 100 ml).',
-            'description.required' => 'Deskripsi daya pikat dan karakter aroma produk wajib diisi.',
-            'image.required' => 'Foto produk wajib diunggah.',
-            'image.image' => 'Berkas yang diunggah harus berupa file gambar.',
-            'image.mimes' => 'Format foto harus berupa JPG, JPEG, PNG, atau WEBP.',
-            'image.max' => 'Ukuran berkas foto produk maksimal adalah 2 MB.',
-        ]);
+        $validated = $request->validated();
 
         // Generate unique slug from product name
         $baseSlug = Str::slug($validated['name']);
@@ -127,6 +99,7 @@ class AdminProductController extends Controller
             'top_notes' => $validated['top_notes'] ?? null,
             'middle_notes' => $validated['middle_notes'] ?? null,
             'base_notes' => $validated['base_notes'] ?? null,
+            'shopee_url' => !empty($validated['shopee_url']) ? trim($validated['shopee_url']) : null,
             'image' => $imagePath,
             'is_featured' => $request->boolean('is_featured'),
             'is_active' => $request->boolean('is_active', true),
@@ -148,37 +121,9 @@ class AdminProductController extends Controller
     /**
      * Update the specified product in storage.
      */
-    public function update(Request $request, Product $product)
+    public function update(ProductRequest $request, Product $product)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'category_id' => 'required|exists:categories,id',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
-            'size' => 'required|string|max:50',
-            'description' => 'required|string',
-            'top_notes' => 'nullable|string|max:255',
-            'middle_notes' => 'nullable|string|max:255',
-            'base_notes' => 'nullable|string|max:255',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'is_featured' => 'nullable|boolean',
-            'is_active' => 'nullable|boolean',
-        ], [
-            'name.required' => 'Nama produk wewangian wajib diisi.',
-            'category_id.required' => 'Kategori produk wajib dipilih.',
-            'category_id.exists' => 'Kategori yang dipilih tidak valid dalam sistem.',
-            'price.required' => 'Harga produk wewangian wajib diisi.',
-            'price.numeric' => 'Harga produk harus berupa angka nominal yang valid.',
-            'price.min' => 'Harga produk tidak boleh bernilai negatif.',
-            'stock.required' => 'Jumlah stok botol produk wajib diisi.',
-            'stock.integer' => 'Stok produk harus berupa bilangan bulat.',
-            'stock.min' => 'Stok produk tidak boleh bernilai negatif.',
-            'size.required' => 'Ukuran botol produk wajib diisi (misal: 50 ml atau 100 ml).',
-            'description.required' => 'Deskripsi daya pikat dan karakter aroma produk wajib diisi.',
-            'image.image' => 'Berkas yang diunggah harus berupa file gambar.',
-            'image.mimes' => 'Format foto harus berupa JPG, JPEG, PNG, atau WEBP.',
-            'image.max' => 'Ukuran berkas foto produk maksimal adalah 2 MB.',
-        ]);
+        $validated = $request->validated();
 
         // Generate unique slug excluding self
         $baseSlug = Str::slug($validated['name']);
@@ -209,6 +154,7 @@ class AdminProductController extends Controller
             'top_notes' => $validated['top_notes'] ?? null,
             'middle_notes' => $validated['middle_notes'] ?? null,
             'base_notes' => $validated['base_notes'] ?? null,
+            'shopee_url' => !empty($validated['shopee_url']) ? trim($validated['shopee_url']) : null,
             'image' => $imagePath,
             'is_featured' => $request->boolean('is_featured'),
             'is_active' => $request->boolean('is_active'),
