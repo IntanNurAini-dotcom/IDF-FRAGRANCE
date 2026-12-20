@@ -143,7 +143,7 @@
     @keydown.escape.window="if (youtubeModalOpen) closeYoutubeModal()"
 >
     <!-- Fixed Height Container to Prevent Layout Shifts -->
-    <div class="relative min-h-[640px] md:min-h-[650px] lg:min-h-[680px] flex items-center">
+    <div class="relative min-h-[540px] sm:min-h-[600px] md:min-h-[650px] lg:min-h-[680px] flex items-center">
 
         <!-- SLIDES BACKGROUND MEDIA LAYER -->
         @foreach($slides as $index => $slide)
@@ -202,9 +202,9 @@
                     >
                 @endif
 
-                <!-- Luxury Rose Gold & Deep Plum Gradient Overlay (Guarantees >= 4.5:1 Contrast) -->
+                <!-- Luxury Rose Gold & Deep Plum Gradient Overlay (High text contrast on left, clearer media on right) -->
                 <div class="absolute inset-0"
-                     style="background: linear-gradient(105deg, rgba(22, 6, 18, 0.94) 0%, rgba(43, 18, 36, 0.86) 52%, rgba(74, 29, 58, 0.68) 100%);"></div>
+                     style="background: linear-gradient(105deg, rgba(22, 6, 18, 0.88) 0%, rgba(43, 18, 36, 0.65) 50%, rgba(74, 29, 58, 0.35) 100%);"></div>
 
                 <!-- Subtle Rose Gold Ambient Glow -->
                 <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full opacity-25 blur-3xl"
@@ -215,7 +215,7 @@
         @endforeach
 
         <!-- FOREGROUND CONTENT CONTAINER -->
-        <div class="relative z-10 w-full max-w-7xl mx-auto px-5 md:px-16 lg:px-20 py-14 md:py-16 pb-24 md:pb-20">
+        <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-16 lg:px-20 pt-9 pb-16 sm:pt-12 sm:pb-20 md:py-16 md:pb-20">
             @foreach($slides as $index => $slide)
                 @php
                     $productImagePath = $slide['image'] ?? null;
@@ -230,39 +230,39 @@
                     x-transition:enter="transition ease-out duration-500"
                     x-transition:enter-start="opacity-0 translate-y-2"
                     x-transition:enter-end="opacity-100 translate-y-0"
-                    class="grid grid-cols-1 {{ $hasProductImage ? 'lg:grid-cols-12' : '' }} gap-10 lg:gap-12 items-center"
+                    class="grid grid-cols-1 {{ $hasProductImage ? 'lg:grid-cols-12' : '' }} gap-7 sm:gap-10 lg:gap-12 items-center"
                 >
                     <!-- Left Content (Expands cleanly if no right-side PNG image exists) -->
-                    <div class="{{ $hasProductImage ? 'lg:col-span-7' : 'lg:col-span-12 max-w-3xl' }} space-y-6 text-center md:text-left">
+                    <div class="{{ $hasProductImage ? 'lg:col-span-7' : 'lg:col-span-12 max-w-3xl' }} space-y-4 sm:space-y-6 text-center md:text-left">
 
                         <!-- Eyebrow -->
-                        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#2B1224]/80 border border-[#E7C873]/45 shadow-sm">
-                            <span class="w-2 h-2 rounded-full bg-[#E7C873]"></span>
-                            <span class="text-[11px] sm:text-xs font-bold tracking-[0.22em] uppercase text-[#E7C873]">
+                        <div class="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-[#2B1224]/80 border border-[#E7C873]/45 shadow-sm max-w-full">
+                            <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#E7C873] flex-shrink-0"></span>
+                            <span class="text-[10px] sm:text-xs font-bold tracking-[0.14em] sm:tracking-[0.22em] uppercase text-[#E7C873] truncate">
                                 {{ $slide['eyebrow'] ?? 'PARFUM IDF - HAUTE PARFUMERIE' }}
                             </span>
                         </div>
 
                         <!-- Headline (H1 on Slide 1, H2 on Slides 2-3 for SEO accessibility) -->
                         @if($index === 0)
-                            <h1 class="font-serif-luxury text-4xl sm:text-5xl lg:text-6xl font-bold text-[#FFF8F4] leading-[1.12] tracking-tight">
+                            <h1 class="font-serif-luxury text-3xl sm:text-5xl lg:text-6xl font-bold text-[#FFF8F4] leading-[1.15] sm:leading-[1.12] tracking-tight">
                                 {{ $slide['headline'] ?? 'Pesona Aroma Kemewahan Abadi' }}
                             </h1>
                         @else
-                            <h2 class="font-serif-luxury text-4xl sm:text-5xl lg:text-6xl font-bold text-[#FFF8F4] leading-[1.12] tracking-tight">
+                            <h2 class="font-serif-luxury text-3xl sm:text-5xl lg:text-6xl font-bold text-[#FFF8F4] leading-[1.15] sm:leading-[1.12] tracking-tight">
                                 {{ $slide['headline'] }}
                             </h2>
                         @endif
 
                         <!-- One-Sentence Subtitle -->
-                        <p class="text-[#FFF1E6] text-base sm:text-lg leading-relaxed max-w-2xl mx-auto md:mx-0 font-normal">
+                        <p class="text-[#FFF1E6] text-sm sm:text-lg leading-relaxed max-w-2xl mx-auto md:mx-0 font-normal">
                             {{ $slide['subtitle'] ?? '' }}
                         </p>
 
                         <!-- Action Buttons (Full width on mobile) -->
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center md:justify-start gap-3.5 pt-2">
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center md:justify-start gap-3 sm:gap-3.5 pt-1 sm:pt-2">
                             <a href="{{ $primaryCtaUrl }}"
-                               class="w-full sm:w-auto px-8 py-3.5 rounded-full btn-pink-gold font-bold text-sm tracking-wide shadow-xl flex items-center justify-center gap-2.5">
+                               class="w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-3.5 rounded-full btn-pink-gold font-bold text-sm tracking-wide shadow-xl flex items-center justify-center gap-2.5">
                                 <span>{{ $primaryCtaLabel }}</span>
                                 <i class="fa-solid fa-arrow-right text-xs"></i>
                             </a>
@@ -272,7 +272,7 @@
                                     type="button"
                                     @click="openYoutubeModal()"
                                     aria-label="{{ $slide['youtube_label'] ?? 'Tonton Review' }} di YouTube"
-                                    class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-[#2B1224]/75 hover:bg-[#4A1D3A] text-[#FFF8F4] border border-[#E7C873]/60 hover:border-[#E7C873] font-semibold text-sm tracking-wide transition-all flex items-center justify-center gap-2.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C873]"
+                                    class="w-full sm:w-auto px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-[#2B1224]/75 hover:bg-[#4A1D3A] text-[#FFF8F4] border border-[#E7C873]/60 hover:border-[#E7C873] font-semibold text-sm tracking-wide transition-all flex items-center justify-center gap-2.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E7C873]"
                                 >
                                     <span class="w-6 h-6 rounded-full bg-[#E7C873] text-[#2B1224] flex items-center justify-center text-[10px]">
                                         <i class="fa-solid fa-play ml-0.5"></i>
@@ -284,33 +284,33 @@
 
                         <!-- Three Neutral Advantage Badges (Outline Icons in Circles) -->
                         @if(!empty($claims))
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-7 mt-2 border-t border-[#E7C873]/25 text-left">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-5 sm:pt-7 mt-1 sm:mt-2 border-t border-[#E7C873]/25 text-left">
                                 @foreach($claims as $claim)
-                                    <div class="flex items-center gap-3.5">
-                                        <div class="w-11 h-11 rounded-full border border-[#E7C873]/55 bg-[#2B1224]/70 text-[#E7C873] flex items-center justify-center flex-shrink-0">
+                                    <div class="flex items-center gap-3 bg-[#2B1224]/35 sm:bg-transparent px-3 py-2 sm:p-0 rounded-2xl sm:rounded-none border border-[#E7C873]/15 sm:border-0">
+                                        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full border border-[#E7C873]/55 bg-[#2B1224]/70 text-[#E7C873] flex items-center justify-center flex-shrink-0">
                                             @switch($claim['icon'] ?? 'sparkles')
                                                 @case('sun')
-                                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                         <circle cx="12" cy="12" r="4"></circle>
                                                         <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
                                                     </svg>
                                                     @break
                                                 @case('shield')
-                                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                         <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
                                                         <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
                                                         <line x1="12" y1="22.08" x2="12" y2="12"></line>
                                                     </svg>
                                                     @break
                                                 @default
-                                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                         <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"></path>
                                                     </svg>
                                             @endswitch
                                         </div>
                                         <div class="min-w-0">
                                             <p class="text-xs sm:text-sm font-bold text-[#FFF8F4] leading-snug">{{ $claim['title'] ?? '' }}</p>
-                                            <p class="text-xs text-[#F0CFD9] truncate">{{ $claim['description'] ?? '' }}</p>
+                                            <p class="text-xs text-[#F0CFD9] leading-snug">{{ $claim['description'] ?? '' }}</p>
                                         </div>
                                     </div>
                                 @endforeach
@@ -320,15 +320,15 @@
 
                     <!-- Right Optional Floating Product PNG -->
                     @if($hasProductImage)
-                        <div class="lg:col-span-5 flex justify-center items-center">
+                        <div class="lg:col-span-5 flex justify-center items-center pt-2 lg:pt-0">
                             <div class="relative flex justify-center items-center">
-                                <div class="w-64 h-64 sm:w-80 sm:h-80 rounded-full opacity-35 blur-3xl absolute pointer-events-none"
+                                <div class="w-52 h-52 sm:w-72 sm:h-72 lg:w-80 lg:h-80 rounded-full opacity-35 blur-3xl absolute pointer-events-none"
                                      style="background: radial-gradient(circle, #E7C873 0%, #C2185B 65%, transparent 100%);"></div>
                                 <img
                                     src="{{ asset($productImagePath) }}"
                                     alt="{{ $slide['headline'] ?? 'Parfum IDF' }}"
                                     loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
-                                    class="relative z-10 max-h-72 sm:max-h-96 w-auto object-contain hero-float drop-shadow-[0_24px_38px_rgba(0,0,0,0.55)]"
+                                    class="relative z-10 max-h-56 sm:max-h-72 lg:max-h-96 w-auto object-contain hero-float drop-shadow-[0_24px_38px_rgba(0,0,0,0.55)]"
                                 >
                             </div>
                         </div>
@@ -374,7 +374,7 @@
             </button>
 
             <!-- SLIDER INDICATOR DOTS -->
-            <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5" role="tablist" aria-label="Navigasi slide banner">
+            <div class="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5" role="tablist" aria-label="Navigasi slide banner">
                 @foreach($slides as $index => $slide)
                     <button
                         type="button"
@@ -440,14 +440,14 @@
 </section>
 
 <!-- Category Banner Section (Dynamic 2 Categories: Parfum IDF & Body Mist) -->
-<section class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center max-w-2xl mx-auto mb-12">
+<section class="py-10 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
         <span class="eyebrow-label mb-1">Koleksi Utama</span>
-        <h2 class="font-serif-luxury text-3xl sm:text-4xl font-bold text-[#2B1224]">Kategori Wewangian Utama</h2>
+        <h2 class="font-serif-luxury text-2xl sm:text-4xl font-bold text-[#2B1224]">Kategori Wewangian Utama</h2>
         <div class="luxury-divider"></div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto">
         @foreach($categories as $category)
             <a href="{{ route('catalog.index', ['category' => $category->slug]) }}" 
                class="card-luxury overflow-hidden group flex flex-col justify-between">
@@ -474,12 +474,12 @@
 </section>
 
 <!-- Featured Products Section (Dynamic 4 Featured Products) -->
-<section class="py-16 border-y border-[#F0CFD9]" style="background: linear-gradient(180deg, rgba(255, 228, 238, 0.75) 0%, rgba(254, 214, 228, 0.5) 100%);">
+<section class="py-10 sm:py-16 border-y border-[#F0CFD9]" style="background: linear-gradient(180deg, rgba(255, 228, 238, 0.75) 0%, rgba(254, 214, 228, 0.5) 100%);">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-12">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 sm:mb-12">
             <div>
                 <span class="eyebrow-label mb-1">Pilihan Kurator</span>
-                <h2 class="font-serif-luxury text-3xl sm:text-4xl font-bold text-[#2B1224]">Wewangian Unggulan</h2>
+                <h2 class="font-serif-luxury text-2xl sm:text-4xl font-bold text-[#2B1224]">Wewangian Unggulan</h2>
                 <div class="luxury-divider luxury-divider-left"></div>
             </div>
             <a href="{{ route('catalog.index') }}" class="mt-4 md:mt-0 text-xs sm:text-sm font-bold text-[#B0455F] hover:text-[#8E2457] flex items-center gap-1.5 transition-colors">
@@ -488,7 +488,7 @@
             </a>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
             @foreach($featuredProducts as $product)
                 <div class="card-luxury overflow-hidden flex flex-col justify-between group">
                     <div class="relative overflow-hidden bg-gray-100">
@@ -556,16 +556,16 @@
 </section>
 
 <!-- Scent Pyramid Guide Section -->
-<section id="scent-pyramid" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center max-w-2xl mx-auto mb-16">
+<section id="scent-pyramid" class="py-12 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-16">
         <span class="eyebrow-label mb-1">Edukasi Olfaktori</span>
-        <h2 class="font-serif-luxury text-3xl sm:text-4xl font-bold text-[#2B1224]">Memahami Piramida Aroma</h2>
+        <h2 class="font-serif-luxury text-2xl sm:text-4xl font-bold text-[#2B1224]">Memahami Piramida Aroma</h2>
         <div class="luxury-divider"></div>
         <p class="text-sm sm:text-base text-[#5A3A47] mt-3 font-medium">Setiap racikan Parfum IDF berkembang indah seiring berjalannya waktu melalui 3 tahapan aroma.</p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div class="card-luxury p-8 text-center space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-8">
+        <div class="card-luxury p-6 sm:p-8 text-center space-y-4">
             <div class="w-14 h-14 rounded-full bg-[#FFE9F0] text-[#B0455F] border border-[#F0CFD9] flex items-center justify-center mx-auto text-xl font-serif-luxury font-bold">
                 01
             </div>
@@ -576,7 +576,7 @@
             </p>
         </div>
 
-        <div class="card-luxury p-8 text-center space-y-4 border-[#D4748B]">
+        <div class="card-luxury p-6 sm:p-8 text-center space-y-4 border-[#D4748B]">
             <div class="w-14 h-14 rounded-full bg-[#2B1224] text-[#E7C873] border border-[#E7C873]/30 flex items-center justify-center mx-auto text-xl font-serif-luxury font-bold shadow-md">
                 02
             </div>
@@ -587,7 +587,7 @@
             </p>
         </div>
 
-        <div class="card-luxury p-8 text-center space-y-4">
+        <div class="card-luxury p-6 sm:p-8 text-center space-y-4">
             <div class="w-14 h-14 rounded-full bg-[#FFE9F0] text-[#8A6200] border border-[#F0CFD9] flex items-center justify-center mx-auto text-xl font-serif-luxury font-bold">
                 03
             </div>

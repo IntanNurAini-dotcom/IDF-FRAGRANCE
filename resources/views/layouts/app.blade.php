@@ -329,31 +329,42 @@
 </head>
 <body class="antialiased min-h-screen flex flex-col justify-between">
     <!-- Top Bar Notice (High Contrast Dark Plum to Deep Plum with Light Gold Accent) -->
-    <div class="text-xs py-2 px-4 text-center tracking-widest font-semibold border-b border-amber-400/20 shadow-xs"
+    <div class="text-[10px] sm:text-xs py-1.5 sm:py-2 px-3 sm:px-4 text-center tracking-wider sm:tracking-widest font-semibold border-b border-amber-400/20 shadow-xs leading-snug"
          style="background: linear-gradient(90deg, #2B1224 0%, #4A1D3A 50%, #2B1224 100%); color: #FFF1E6;">
-        <span class="inline-flex items-center gap-2">
-            <i class="fa-solid fa-crown text-[#E7C873] text-[11px]"></i>
+        <span class="inline-flex items-center justify-center gap-1.5 sm:gap-2">
+            <i class="fa-solid fa-crown text-[#E7C873] text-[10px] sm:text-[11px] flex-shrink-0"></i>
             <span>{{ config('store.top_bar_notice') }}</span>
         </span>
     </div>
 
     <!-- Navigation Header (Cute Pastel Pink & Champagne Gold Gradient matching Hero) -->
-    <header class="sticky top-0 z-50 backdrop-blur-md border-b-2 border-[#E7C873]/55 shadow-[0_6px_24px_rgba(142,36,87,0.12)]"
+    <header x-data="{ mobileMenuOpen: false }"
+            class="sticky top-0 z-50 backdrop-blur-md border-b-2 border-[#E7C873]/55 shadow-[0_6px_24px_rgba(142,36,87,0.12)]"
             style="background: linear-gradient(90deg, rgba(255, 224, 236, 0.96) 0%, rgba(255, 244, 248, 0.96) 50%, rgba(255, 220, 235, 0.96) 100%);">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 sm:h-20 gap-2">
                 
-                <!-- Logo Brand -->
-                <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-                    <div class="w-11 h-11 rounded-full flex items-center justify-center shadow-md ring-2 ring-[#E7C873]/60 group-hover:scale-105 transition-transform duration-300"
-                         style="background: linear-gradient(135deg, #C2185B 0%, #8E2457 100%);">
-                        <i class="fa-solid fa-spray-can text-white text-lg"></i>
-                    </div>
-                    <div>
-                        <span class="font-serif-luxury font-bold text-2xl tracking-wider text-[#2B1224] block leading-none">PARFUM <span class="text-[#9C284B]">IDF</span></span>
-                        <span class="text-[11px] tracking-[0.25em] text-[#7A5600] font-bold uppercase block mt-1">Haute Parfumerie</span>
-                    </div>
-                </a>
+                <!-- Mobile Hamburger + Logo Brand -->
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <button type="button"
+                            @click="mobileMenuOpen = !mobileMenuOpen"
+                            aria-label="Buka menu navigasi"
+                            :aria-expanded="mobileMenuOpen ? 'true' : 'false'"
+                            class="md:hidden w-9 h-9 rounded-full bg-white/85 border border-[#E6B8C8] flex items-center justify-center text-[#2B1224] hover:text-[#9C284B] flex-shrink-0">
+                        <i class="fa-solid text-sm" :class="mobileMenuOpen ? 'fa-xmark' : 'fa-bars'"></i>
+                    </button>
+
+                    <a href="{{ route('home') }}" class="flex items-center gap-2.5 sm:gap-3 group min-w-0">
+                        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center shadow-md ring-2 ring-[#E7C873]/60 group-hover:scale-105 transition-transform duration-300 flex-shrink-0"
+                             style="background: linear-gradient(135deg, #C2185B 0%, #8E2457 100%);">
+                            <i class="fa-solid fa-spray-can text-white text-sm sm:text-lg"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="font-serif-luxury font-bold text-lg sm:text-2xl tracking-wider text-[#2B1224] block leading-none truncate">PARFUM <span class="text-[#9C284B]">IDF</span></span>
+                            <span class="text-[9px] sm:text-[11px] tracking-[0.16em] sm:tracking-[0.25em] text-[#7A5600] font-bold uppercase block mt-0.5 sm:mt-1 truncate">Haute Parfumerie</span>
+                        </div>
+                    </a>
+                </div>
 
                 <!-- Desktop Navigation Links with Gold Line Animation -->
                 <nav class="hidden md:flex items-center gap-7 font-medium text-sm" style="gap: 1.75rem;">
@@ -368,7 +379,7 @@
                             Pesanan Saya
                         </a>
                         @if(Auth::user()->isAdmin())
-                            <a href="{{ route('admin.dashboard') }}" class="px-3.5 py-1.5 rounded-full bg-white/85 text-[#7A5600] border border-[#E7C873] text-xs font-bold hover:bg-white transition-all flex items-center gap-1.5 shadow-2xs">
+                            <a href="{{ route('admin.dashboard') }}" class="px-3.5 py-1.5 rounded-full bg-white/85 text-[#7A5600] border border-[#E7C873] text-xs font-bold hover:bg-white transition-all flex items-center gap-1.5 shadow-2xs whitespace-nowrap">
                                 <i class="fa-solid fa-crown text-[#8A6200]"></i> Admin Panel
                             </a>
                         @endif
@@ -376,11 +387,11 @@
                 </nav>
 
                 <!-- Action Icons & Account -->
-                <div class="flex items-center space-x-3.5 sm:space-x-4">
+                <div class="flex items-center gap-2 sm:gap-3.5 flex-shrink-0">
                     <!-- Search Bar Shortcut -->
                     <form action="{{ route('catalog.index') }}" method="GET" class="hidden sm:flex items-center relative">
                         <input type="text" name="q" placeholder="Cari parfum, notes..." value="{{ request('q') }}"
-                            class="w-48 focus:w-64 transition-all duration-300 pl-9 pr-4 py-2 text-xs rounded-full border border-[#E6B8C8] bg-white/90 text-[#2B1224] placeholder-[#5A3A47] focus:bg-white focus:border-[#9C284B] focus:ring-0 shadow-2xs">
+                            class="w-44 lg:w-48 focus:w-64 transition-all duration-300 pl-9 pr-4 py-2 text-xs rounded-full border border-[#E6B8C8] bg-white/90 text-[#2B1224] placeholder-[#5A3A47] focus:bg-white focus:border-[#9C284B] focus:ring-0 shadow-2xs">
                         <i class="fa-solid fa-magnifying-glass absolute left-3.5 text-[#9C284B] text-xs"></i>
                     </form>
 
@@ -389,29 +400,29 @@
                         @php
                             $cartCount = \App\Models\Cart::where('user_id', Auth::id())->sum('quantity');
                         @endphp
-                        <a href="{{ route('cart.index') }}" class="relative w-10 h-10 rounded-full bg-white/85 hover:bg-white border border-[#E6B8C8] flex items-center justify-center text-[#2B1224] hover:text-[#9C284B] transition-all shadow-2xs" title="Keranjang Belanja" aria-label="Keranjang Belanja">
-                            <i class="fa-solid fa-bag-shopping text-lg"></i>
+                        <a href="{{ route('cart.index') }}" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white border border-[#E6B8C8] flex items-center justify-center text-[#2B1224] hover:text-[#9C284B] transition-all shadow-2xs" title="Keranjang Belanja" aria-label="Keranjang Belanja">
+                            <i class="fa-solid fa-bag-shopping text-base sm:text-lg"></i>
                             @if($cartCount > 0)
-                                <span class="absolute -top-1.5 -right-1.5 bg-[#C2185B] text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
+                                <span class="absolute -top-1.5 -right-1.5 bg-[#C2185B] text-white text-[10px] sm:text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
                                     {{ $cartCount }}
                                 </span>
                             @endif
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="relative w-10 h-10 rounded-full bg-white/85 hover:bg-white border border-[#E6B8C8] flex items-center justify-center text-[#2B1224] hover:text-[#9C284B] transition-all shadow-2xs" title="Keranjang Belanja" aria-label="Keranjang Belanja">
-                            <i class="fa-solid fa-bag-shopping text-lg"></i>
+                        <a href="{{ route('login') }}" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white border border-[#E6B8C8] flex items-center justify-center text-[#2B1224] hover:text-[#9C284B] transition-all shadow-2xs" title="Keranjang Belanja" aria-label="Keranjang Belanja">
+                            <i class="fa-solid fa-bag-shopping text-base sm:text-lg"></i>
                         </a>
                     @endauth
 
                     <!-- User Profile / Auth Dropdown -->
                     @auth
                         <div x-data="{ open: false }" class="relative">
-                            <button @click="open = !open" class="flex items-center gap-2 text-sm font-semibold text-[#2B1224] hover:text-[#9C284B] bg-white/85 hover:bg-white border border-[#E6B8C8] rounded-full pl-1.5 pr-3 py-1 transition-all shadow-2xs focus:outline-none">
+                            <button @click="open = !open" aria-label="Menu akun pengguna" class="flex items-center gap-1.5 sm:gap-2 text-sm font-semibold text-[#2B1224] hover:text-[#9C284B] bg-white/85 hover:bg-white border border-[#E6B8C8] rounded-full p-1 sm:pl-1.5 sm:pr-3 sm:py-1 transition-all shadow-2xs focus:outline-none">
                                 <div class="w-7 h-7 rounded-full bg-gradient-to-br from-[#FFE9F0] to-[#F8C6D8] border border-[#E6B8C8] text-[#9C284B] flex items-center justify-center font-bold text-xs">
                                     {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
                                 </div>
                                 <span class="hidden lg:inline text-xs font-bold text-[#2B1224]">{{ Auth::user()->name }}</span>
-                                <i class="fa-solid fa-chevron-down text-[10px] text-[#5A3A47]"></i>
+                                <i class="hidden sm:inline fa-solid fa-chevron-down text-[10px] text-[#5A3A47]"></i>
                             </button>
 
                             <div x-show="open" @click.away="open = false" x-transition
@@ -437,12 +448,44 @@
                             </div>
                         </div>
                     @else
-                        <div class="flex items-center gap-2">
-                            <a href="{{ route('login') }}" class="text-xs font-bold text-[#2B1224] hover:text-[#9C284B] px-3 py-2 transition-colors">Masuk</a>
-                            <a href="{{ route('register') }}" class="text-xs font-bold btn-pink-gold px-5 py-2 rounded-full">Daftar</a>
+                        <div class="flex items-center gap-1.5 sm:gap-2">
+                            <a href="{{ route('login') }}" class="text-xs font-bold text-[#2B1224] hover:text-[#9C284B] px-2 sm:px-3 py-1.5 sm:py-2 transition-colors">Masuk</a>
+                            <a href="{{ route('register') }}" class="text-xs font-bold btn-pink-gold px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full">Daftar</a>
                         </div>
                     @endauth
                 </div>
+            </div>
+
+            <!-- Mobile Dropdown Navigation Drawer -->
+            <div x-show="mobileMenuOpen"
+                 @click.away="mobileMenuOpen = false"
+                 x-transition
+                 style="display: none;"
+                 class="md:hidden pb-4 pt-2 border-t border-[#E6B8C8]/70 space-y-3">
+                <form action="{{ route('catalog.index') }}" method="GET" class="relative sm:hidden">
+                    <input type="text" name="q" placeholder="Cari parfum atau notes aroma..." value="{{ request('q') }}"
+                        class="w-full pl-9 pr-4 py-2.5 text-xs rounded-full border border-[#E6B8C8] bg-white text-[#2B1224] placeholder-[#5A3A47] focus:border-[#9C284B] focus:ring-0">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-[#9C284B] text-xs"></i>
+                </form>
+
+                <nav class="flex flex-col space-y-1.5 text-sm font-semibold">
+                    <a href="{{ route('home') }}" class="px-3.5 py-2.5 rounded-xl {{ request()->routeIs('home') ? 'bg-white text-[#9C284B] font-bold shadow-2xs' : 'text-[#2B1224] hover:bg-white/70' }}">
+                        Beranda
+                    </a>
+                    <a href="{{ route('catalog.index') }}" class="px-3.5 py-2.5 rounded-xl {{ request()->routeIs('catalog.*') ? 'bg-white text-[#9C284B] font-bold shadow-2xs' : 'text-[#2B1224] hover:bg-white/70' }}">
+                        Katalog Wewangian
+                    </a>
+                    @auth
+                        <a href="{{ route('orders.index') }}" class="px-3.5 py-2.5 rounded-xl {{ request()->routeIs('orders.*') ? 'bg-white text-[#9C284B] font-bold shadow-2xs' : 'text-[#2B1224] hover:bg-white/70' }}">
+                            Pesanan Saya
+                        </a>
+                        @if(Auth::user()->isAdmin())
+                            <a href="{{ route('admin.dashboard') }}" class="px-3.5 py-2.5 rounded-xl bg-amber-50 text-[#7A5600] border border-[#E7C873]/70 font-bold flex items-center gap-2">
+                                <i class="fa-solid fa-crown text-[#8A6200]"></i> Admin Panel
+                            </a>
+                        @endif
+                    @endauth
+                </nav>
             </div>
         </div>
     </header>
@@ -650,12 +693,12 @@
     </footer>
 
     <!-- Floating WhatsApp Fast Contact -->
-    <aside aria-label="Kontak Cepat WhatsApp" class="fixed bottom-6 right-6 z-40">
+    <aside aria-label="Kontak Cepat WhatsApp" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
         <a href="{{ config('store.whatsapp_url') }}" 
            target="_blank" 
            rel="noopener noreferrer" 
            aria-label="Hubungi WhatsApp Parfum IDF"
-           class="floating-wa-btn flex items-center gap-3 pl-3.5 pr-4 py-2.5 rounded-full shadow-2xl">
+           class="floating-wa-btn flex items-center gap-2 sm:gap-3 px-3 py-2.5 sm:pl-3.5 sm:pr-4 rounded-full shadow-2xl">
             <span class="relative flex h-3 w-3">
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
                 <span class="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
